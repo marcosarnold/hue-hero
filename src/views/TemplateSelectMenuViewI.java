@@ -1,3 +1,5 @@
+package views;
+
 public interface TemplateSelectMenuViewI {
     /**
      * This method allows the user to choose a specific template to begin coloring

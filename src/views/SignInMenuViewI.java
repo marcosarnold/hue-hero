@@ -1,3 +1,5 @@
+package views;
+
 public interface SignInMenuViewI {
     /**
      * This method allows the user to create a new account

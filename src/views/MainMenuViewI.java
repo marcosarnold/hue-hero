@@ -1,3 +1,5 @@
+package views;
+
 public interface MainMenuViewI {
     /**
      * This method allows the user to open the template select menu

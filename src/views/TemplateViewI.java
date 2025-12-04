@@ -1,3 +1,5 @@
+package views;
+
 public interface TemplateViewI {
     /**
      * This method shows the stopwatch if the user has selected competitive mode
