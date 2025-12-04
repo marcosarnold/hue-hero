@@ -1,3 +1,5 @@
+package views;
+
 public interface SettingsViewI {
     /**
      * This method allows the user to switch between competitive mode and relax mode

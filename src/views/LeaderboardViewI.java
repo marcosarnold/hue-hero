@@ -1,3 +1,5 @@
+package views;
+
 public interface LeaderboardViewI {
     /**
      * This method displays the window using Java Swing
