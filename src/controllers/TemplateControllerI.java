@@ -24,4 +24,12 @@ public interface TemplateControllerI {
      * @return The score for this template.
      */
     int calculateScore(StopwatchControllerI stopwatchController);
+
+    /**
+     * Close the template - call this when the user leaves so everything gets flushed to the database.
+     *
+     * <p>This method will call stopwatchController.closeStopwatch() for you.
+     * @param stopwatchController The stopwatch controller for the current template.
+     */
+    void closeTemplate(StopwatchControllerI stopwatchController);
 }
