@@ -20,8 +20,8 @@ public interface TemplateControllerI {
     boolean fillCell(int x, int y, Color color);
 
     /**
-     * Calculate the final score for this template.
-     * @return The final score for this template.
+     * Calculate the score for this template in its current state.
+     * @return The score for this template.
      */
-    int calculateFinalScore();
+    int calculateScore(StopwatchControllerI stopwatchController);
 }
