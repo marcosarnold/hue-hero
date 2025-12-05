@@ -1,5 +1,7 @@
 package controllers;
 
+import models.AccountI;
+
 /**
  * The user management controller. Acts as an interface between the account registration and sign-in menu on the
  * frontend and the user data on the backend.

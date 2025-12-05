@@ -1,5 +1,7 @@
 package controllers;
 
+import models.TemplateI;
+
 /**
  * The template list controller. Acts as an interface between the template list menu on the frontend and the template
  * data on the backend.

@@ -1,5 +1,7 @@
 package controllers;
 
+import models.SettingsI;
+
 /**
  * The settings controller. Acts as an interface between the settings menu on the frontend and the user's account on the
  * backend.

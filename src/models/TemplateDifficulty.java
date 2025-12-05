@@ -1,4 +1,6 @@
-/** enum to hold the difficulty leves for a drawable template
+package models;
+
+/** enum to hold the difficulty levels for a drawable template
 */
 public enum TemplateDifficulty {
     EASY,
