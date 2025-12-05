@@ -1,5 +1,7 @@
 package controllers;
 
+import models.AccountI;
+
 /**
  * The leaderboard controller. Acts as the interface between the leaderboard view on the frontend and the relevant user
  * data on the backend.
