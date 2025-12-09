@@ -51,8 +51,19 @@ public class ConnectionFactoryTests {
         Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
         if (dotenv.get("IN_CI").equals("1")) {
             try {
-                PreparedStatement statement = connection.prepareStatement(
-                        "DROP TABLE account; DROP TABLE availablecolors; DROP TABLE cell; DROP TABLE settings; DROP TABLE template; DROP TABLE usertemplate; DROP TABLE usertemplatecell;");
+                PreparedStatement statement = connection.prepareStatement("DROP TABLE account;");
+                statement.executeUpdate();
+                statement = connection.prepareStatement("DROP TABLE availablecolors;");
+                statement.executeUpdate();
+                statement = connection.prepareStatement("DROP TABLE cell;");
+                statement.executeUpdate();
+                statement = connection.prepareStatement("DROP TABLE settings;");
+                statement.executeUpdate();
+                statement = connection.prepareStatement("DROP TABLE template;");
+                statement.executeUpdate();
+                statement = connection.prepareStatement("DROP TABLE usertemplate;");
+                statement.executeUpdate();
+                statement = connection.prepareStatement("DROP TABLE usertemplatecell;");
                 statement.executeUpdate();
             } catch (SQLException e) {
                 fail("Error in DB connection (possibly broken environment)", e);
