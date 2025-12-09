@@ -2,6 +2,8 @@ package controllers;
 
 import models.AccountI;
 
+import java.sql.SQLException;
+
 /**
  * The user management controller. Acts as an interface between the account registration and sign-in menu on the
  * frontend and the user data on the backend.
@@ -12,5 +14,5 @@ public interface UserManagementControllerI {
      * @param name The username of the account to get.
      * @return The retrieved account.
      */
-    AccountI getAccount(String name);
+    AccountI getAccount(String name) throws SQLException;
 }

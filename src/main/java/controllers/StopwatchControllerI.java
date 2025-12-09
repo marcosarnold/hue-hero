@@ -1,5 +1,7 @@
 package controllers;
 
+import java.sql.SQLException;
+
 /**
  * The stopwatch controller. Acts as an interface between the stopwatch component of the template view on the frontend
  * and the user data on the backend, as well as doing some math to keep track of when the stopwatch should stop and
@@ -27,5 +29,5 @@ public interface StopwatchControllerI {
      * Closes the stopwatch when the user exits the program or the template. Flushes the current stopwatch time to the
      * database, so it's very important that this is called every time the stopwatch is closed.
      */
-    void closeStopwatch();
+    void closeStopwatch() throws SQLException;
 }
