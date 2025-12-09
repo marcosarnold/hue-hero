@@ -5,17 +5,17 @@ public interface AccountI {
      * @param template of the drawing
      * @return none
      */
-    void addTemplate(Template template);
+    void addTemplate(TemplateI template);
 
     /**
      * @param settings the user wishes to alter
      * @return none
      */
-    void setSettings(Settings settings);
+    void setSettings(SettingsI settings);
 
     /**
      * @param ID of the template being worked on
      * @param the progress done
      */
-    void updateTemplateProgress(int templateID, UserTemplateProgress progress);
+    void updateTemplateProgress(int templateID, UserTemplateProgressI progress);
 }
