@@ -37,6 +37,13 @@ jobs:
         distribution: 'temurin'
         cache: maven
     - name: Build with Maven
+      env:
+        DATABASE_NAME: hueHero
+        DATABASE_HOST: 127.0.0.1
+        DATABASE_PORT: 3306
+        DATABASE_USER: root
+        DATABASE_PASSWORD: badpassword
+        IN_CI: "1"
       run: mvn clean install -B
     - name: Run tests
       env:
@@ -45,6 +52,14 @@ jobs:
         DATABASE_PORT: 3306
         DATABASE_USER: root
         DATABASE_PASSWORD: badpassword
+        IN_CI: "1"
       run: mvn test -B
     - name: Verify package
+      env:
+        DATABASE_NAME: hueHero
+        DATABASE_HOST: 127.0.0.1
+        DATABASE_PORT: 3306
+        DATABASE_USER: root
+        DATABASE_PASSWORD: badpassword
+        IN_CI: "1"
       run: mvn verify -B
