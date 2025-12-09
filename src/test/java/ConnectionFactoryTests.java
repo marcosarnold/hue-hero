@@ -1,4 +1,5 @@
 import controllers.ConnectionFactory;
+import io.github.cdimascio.dotenv.Dotenv;
 import org.junit.jupiter.api.*;
 
 import java.sql.Connection;
@@ -47,6 +48,16 @@ public class ConnectionFactoryTests {
     @Test
     @Order(2)
     void testCreateTables() {
+        Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
+        if (dotenv.get("IN_CI").equals("1")) {
+            try {
+                PreparedStatement statement = connection.prepareStatement(
+                        "DROP TABLE account; DROP TABLE availablecolors; DROP TABLE cell; DROP TABLE settings; DROP TABLE template; DROP TABLE usertemplate; DROP TABLE usertemplatecell;");
+                statement.executeUpdate();
+            } catch (SQLException e) {
+                fail("Error in DB connection (possibly broken environment)", e);
+            }
+        }
         try {
             ConnectionFactory.createTables(this.connection);
         } catch (SQLException e) {

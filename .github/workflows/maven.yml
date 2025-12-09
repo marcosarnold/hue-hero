@@ -43,6 +43,7 @@ jobs:
         DATABASE_PORT: 3306
         DATABASE_USER: root
         DATABASE_PASSWORD: badpassword
+        IN_CI: "1"
       run: mvn clean install -B
     - name: Run tests
       env:
@@ -51,6 +52,7 @@ jobs:
         DATABASE_PORT: 3306
         DATABASE_USER: root
         DATABASE_PASSWORD: badpassword
+        IN_CI: "1"
       run: mvn test -B
     - name: Verify package
       env:
@@ -59,4 +61,5 @@ jobs:
         DATABASE_PORT: 3306
         DATABASE_USER: root
         DATABASE_PASSWORD: badpassword
+        IN_CI: "1"
       run: mvn verify -B
