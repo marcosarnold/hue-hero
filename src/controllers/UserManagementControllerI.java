@@ -8,19 +8,7 @@ import models.AccountI;
  */
 public interface UserManagementControllerI {
     /**
-     * Creates an account.
-     * @param name The username for the account to be created.
-     */
-    void createAccount(String name);
-
-    /**
-     * Deletes an account.
-     * @param name The username of the account to be deleted.
-     */
-    void deleteAccount(String name);
-
-    /**
-     * Gets an account from the database.
+     * Gets an account from the database. If the account does not exist, it will be created.
      * @param name The username of the account to get.
      * @return The retrieved account.
      */
