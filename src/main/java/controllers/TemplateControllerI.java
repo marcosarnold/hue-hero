@@ -1,6 +1,7 @@
 package controllers;
 
 import java.awt.Color;
+import java.sql.SQLException;
 
 /**
  * The template controller. Acts as an interface between the template view on the frontend and the template and user
@@ -31,5 +32,5 @@ public interface TemplateControllerI {
      * <p>This method will call stopwatchController.closeStopwatch() for you.
      * @param stopwatchController The stopwatch controller for the current template.
      */
-    void closeTemplate(StopwatchControllerI stopwatchController);
+    void closeTemplate(StopwatchControllerI stopwatchController) throws SQLException;
 }
