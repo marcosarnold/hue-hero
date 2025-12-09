@@ -19,6 +19,15 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: hueHero
+          MYSQL_ROOT_PASSWORD: badpassword
+        ports:
+          - 3306:3306
+
     steps:
     - uses: actions/checkout@v4
     - name: Set up JDK 17
@@ -30,6 +39,12 @@ jobs:
     - name: Build with Maven
       run: mvn clean install -B
     - name: Run tests
+      env:
+        DATABASE_NAME: hueHero
+        DATABASE_HOST: 127.0.0.1
+        DATABASE_PORT: 3306
+        DATABASE_USER: root
+        DATABASE_PASSWORD: badpassword
       run: mvn test -B
     - name: Verify package
       run: mvn verify -B
