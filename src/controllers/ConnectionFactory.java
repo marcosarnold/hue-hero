@@ -4,6 +4,7 @@ import io.github.cdimascio.dotenv.Dotenv;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 // TODO see if this actually works
@@ -68,5 +69,42 @@ public class ConnectionFactory {
                     "Something strange has happened and we didn't get a connection back, but the call to get the connection didn't throw an exception");
         }
         return connection;
+    }
+
+    /**
+     * Quick-and-dirty method to create DB tables according to our schema. Used mostly for testing.
+     * @param connection A connection to the database to create the tables on.
+     * @throws SQLException If something goofy happens with the DB connection.
+     */
+    public static void createTables(Connection connection) throws SQLException {
+        PreparedStatement statement;
+
+        // account table
+        statement = connection.prepareStatement("CREATE TABLE account(username varchar(32), primary key(username));");
+        statement.executeUpdate();
+
+        // availablecolors table
+        statement = connection.prepareStatement("CREATE TABLE availablecolors(tid int(5), colorr int(3), colorg int(3), colorb int(3))");
+        statement.executeUpdate();
+
+        // cell table
+        statement = connection.prepareStatement("CREATE TABLE cell(tid int(5), colorr int(3), colorg int(3), colorb int(3), number int(3), x int(3), y int(3), primary key(x, y));");
+        statement.executeUpdate();
+
+        // settings table
+        statement = connection.prepareStatement("CREATE TABLE settings(showstopwatch bool, username varchar(32));");
+        statement.executeUpdate();
+
+        // template table
+        statement = connection.prepareStatement("CREATE TABLE template(id int(5), height int(3), width int(3), primary key(id));");
+        statement.executeUpdate();
+
+        // usertemplate table
+        statement = connection.prepareStatement(" CREATE TABLE usertemplate(username varchar(32), tid int(5), inprogress bool, stopwatch int(5));");
+        statement.executeUpdate();
+
+        // usertemplatecell table
+        statement = connection.prepareStatement("CREATE TABLE usertemplatecell(x int(3), y int(3), username varchar(32), tid int(5), isfilled bool);");
+        statement.executeUpdate();
     }
 }
