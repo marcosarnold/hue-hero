@@ -1,19 +1,16 @@
 package models;
 
-import java.time.Duration;
-import java.time.Instant;
-
-public class Template {
+public class Template implements TemplateI {
     private final Cell[][] cells;
     private final TemplateDifficulty difficulty;
-    private Instant startTime;
-    private long millisSpent;
-
+    private int templateID;
     /**
+     * @param templateID - the ID associated with the template
      * @param difficulty - the difficulty assigned to a certain template
      * @param cells - the 2d array of cells representing the template
      */
-    public Template(TemplateDifficulty difficulty, Cell[][] cells) {
+    public Template(int templateID, TemplateDifficulty difficulty, Cell[][] cells) {
+        this.templateID = templateID;
         this.difficulty = difficulty;
         this.cells = cells;
     }
@@ -30,7 +27,7 @@ public class Template {
      * @param col the x position of the cell based off standard 2d array ordering
      * @return the cell's instance
      */
-    public Cell getCell(int row, int col) {
+    public CellI getCell(int row, int col) {
         return cells[row][col];
     }
 
@@ -49,24 +46,9 @@ public class Template {
     }
 
     /**
-     * starts the stopwatch, use this as a start/resume
+     * @return the template id for a template
      */
-    public void startStopwatch() {
-        startTime = Instant.now();
-    }
-
-    /**
-     * pauses the stopwatch, must be called before getSecondsSpent()
-     */
-    public void stopStopwatch() {
-        Instant endTime = Instant.now();
-        millisSpent += Duration.between(startTime, endTime).toMillis();
-    }
-
-    /**
-     * @return seconds elapsed since started and stopped
-     */
-    public double getSecondsSpent() {
-        return (double) millisSpent / 1000;
+    public int getTemplateID() {
+        return templateID;
     }
 }

@@ -2,9 +2,7 @@ package models;
 
 import java.awt.Color;
 
-public class Cell {
-//    private final int x;
-//    private final int y;
+public class Cell implements CellI {
     private final int num;
     private final Color color;
     private boolean isFilled;

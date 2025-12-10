@@ -28,3 +28,7 @@ replay_pid*
 # Build artifacts
 out/*
 target/*
+
+.env
+
+*.DS_Store
