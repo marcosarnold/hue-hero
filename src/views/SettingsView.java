@@ -26,6 +26,8 @@ public class SettingsView extends Menu {
                 frame.getContentPane().removeAll();
                 MainMenuView main = new MainMenuView(frame);
                 main.display();
+                frame.revalidate();
+                frame.repaint();
             }
         });
         frame.add(backtoMain);

@@ -119,6 +119,8 @@ public class TemplateView extends Menu {
                 frame.getContentPane().removeAll();
                 TemplateSelectMenuView select = new TemplateSelectMenuView(frame);
                 select.display();
+                frame.revalidate();
+                frame.repaint();
             }
         });
         frame.add(backToSelect);
@@ -130,6 +132,8 @@ public class TemplateView extends Menu {
                 frame.getContentPane().removeAll();
                 SettingsView settingsView = new SettingsView(frame);
                 settingsView.display();
+                frame.revalidate();
+                frame.repaint();
             }
         });
         frame.add(settingsButton);
@@ -141,6 +145,8 @@ public class TemplateView extends Menu {
                 frame.getContentPane().removeAll();
                 LeaderBoardView lbview = new LeaderBoardView(frame);
                 lbview.display();
+                frame.revalidate();
+                frame.repaint();
             }
         });
         frame.add(leaderBoardButton);

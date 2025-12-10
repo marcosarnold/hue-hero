@@ -42,6 +42,8 @@ public class LeaderBoardView extends Menu {
                 frame.getContentPane().removeAll();
                 SettingsView settingsView = new SettingsView(frame);
                 settingsView.display();
+                frame.revalidate();
+                frame.repaint();
             }
         });
         frame.add(settingsButton);
@@ -53,6 +55,8 @@ public class LeaderBoardView extends Menu {
                 frame.getContentPane().removeAll();
                 MainMenuView main = new MainMenuView(frame);
                 main.display();
+                frame.revalidate();
+                frame.repaint();
             }
         });
         frame.add(MainMenuButton);
