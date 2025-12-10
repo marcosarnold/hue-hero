@@ -2,13 +2,16 @@ package controllers;
 
 import io.github.cdimascio.dotenv.Dotenv;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.sql.*;
+import java.util.ArrayList;
 
 // TODO see if this actually works
 import com.mysql.cj.jdbc.Driver;
+import models.Cell;
+import models.TemplateDifficulty;
 
 
 public class ConnectionFactory {
@@ -96,7 +99,7 @@ public class ConnectionFactory {
         statement.executeUpdate();
 
         // template table
-        statement = connection.prepareStatement("CREATE TABLE template(id int(5), height int(3), width int(3), primary key(id));");
+        statement = connection.prepareStatement("CREATE TABLE template(id int(5), height int(3), width int(3), difficulty int(1), primary key(id));");
         statement.executeUpdate();
 
         // usertemplate table
@@ -106,5 +109,78 @@ public class ConnectionFactory {
         // usertemplatecell table
         statement = connection.prepareStatement("CREATE TABLE usertemplatecell(x int(3), y int(3), username varchar(32), tid int(5), isfilled bool);");
         statement.executeUpdate();
+    }
+
+    public static void createTemplate(Connection connection, BufferedImage inputImage) throws SQLException {
+        ResultSet ids = connection.prepareStatement(
+                "SELECT id " +
+                        "FROM template " +
+                        "ORDER BY id;"
+        ).executeQuery();
+
+        ids.last();
+        int id = ids.getInt("id") + 1;
+
+        // TODO consider spinning this chunk and the following nested for loops into a separate function
+        ArrayList<Color> colors = new ArrayList<>();
+        Cell[][] cells = new Cell[inputImage.getWidth()][inputImage.getHeight()];
+
+        for (int x = 0; x < inputImage.getWidth(); x++) {
+            for (int y = 0; y < inputImage.getHeight(); y++) {
+                int pixelRGB = inputImage.getRGB(x, y);
+                int r = (pixelRGB >> 16) & 0xff;
+                int g = (pixelRGB >> 8) & 0xff;
+                int b = pixelRGB & 0xff;
+
+                Color pixelColor = new Color(r, g, b);
+
+                if (!colors.contains(pixelColor)) {
+                    colors.add(pixelColor);
+                }
+
+                cells[x][y] = new Cell(colors.indexOf(pixelColor), pixelColor);
+            }
+        }
+
+        int totalCells = inputImage.getWidth() * inputImage.getHeight();
+
+        int difficulty;
+        if (totalCells <= 100) {
+            difficulty = 1;
+        } else if (totalCells <= 225) {
+            difficulty = 2;
+        } else {
+            difficulty = 3;
+        }
+
+        PreparedStatement addTemplate = connection.prepareStatement(
+                "INSERT INTO template(id, width, height, difficulty) " +
+                        "VALUES(?, ?, ?, ?);"
+        );
+        addTemplate.setInt(1, id);
+        addTemplate.setInt(2, inputImage.getWidth());
+        addTemplate.setInt(3, inputImage.getHeight());
+        addTemplate.setInt(4, difficulty);
+        addTemplate.executeUpdate();
+
+        PreparedStatement addCell = connection.prepareStatement(
+                "INSERT INTO cell(tid, colorr, colorg, colorb, number, x, y) " +
+                        "VALUES(?, ?, ?, ?, ?, ?, ?)"
+        );
+
+        for (int x = 0; x < inputImage.getWidth(); x++) {
+            for (int y = 0; y < inputImage.getHeight(); y++) {
+                Cell cell = cells[x][y];
+                addCell.setInt(1, id);
+                addCell.setInt(2, cell.getColor().getRed());
+                addCell.setInt(3, cell.getColor().getGreen());
+                addCell.setInt(4, cell.getColor().getBlue());
+                addCell.setInt(5, cell.getNumber());
+                addCell.setInt(6, x);
+                addCell.setInt(7, y);
+
+                addCell.executeUpdate();
+            }
+        }
     }
 }
