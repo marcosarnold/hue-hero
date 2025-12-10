@@ -11,8 +11,7 @@ public class LeaderBoardView extends Menu {
     /**
      * This method is a constructor for the LeaderBoard view
      */
-    public LeaderBoardView(JFrame existingFrame) {
-        this.frame = existingFrame;
+    public LeaderBoardView() {
         JLabel title = new JLabel("LEADERBOARD");
         Font newFont = new Font("Arial", Font.BOLD, 30);
         title.setFont(newFont);
@@ -39,8 +38,7 @@ public class LeaderBoardView extends Menu {
         settingsButton.setBounds(200, 325, 100, 25);
         settingsButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                frame.getContentPane().removeAll();
-                SettingsView settingsView = new SettingsView(frame);
+                SettingsView settingsView = new SettingsView();
                 settingsView.display();
                 frame.revalidate();
                 frame.repaint();
@@ -52,7 +50,6 @@ public class LeaderBoardView extends Menu {
         MainMenuButton.setBounds(200, 365, 100, 25);
         MainMenuButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                frame.getContentPane().removeAll();
                 MainMenuView main = new MainMenuView(frame);
                 main.display();
                 frame.revalidate();
