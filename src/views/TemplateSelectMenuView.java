@@ -49,8 +49,15 @@ public class TemplateSelectMenuView extends Menu {
             public void mouseReleased(java.awt.event.MouseEvent e) {
                 System.out.println("Heart template clicked!");
 
+                // Clear current frame contents
                 frame.getContentPane().removeAll();
 
+                // Open TemplateView using the same frame
+                TemplateView templateView = new TemplateView(frame);
+                templateView.display(); // if setupUI is public in TemplateView
+
+                frame.revalidate();
+                frame.repaint();
             }
         });
 
