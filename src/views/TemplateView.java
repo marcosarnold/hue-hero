@@ -13,7 +13,8 @@ public class TemplateView extends Menu {
     /**
      * This method is a constructor for the TemplateView
      */
-    public TemplateView(){
+    public TemplateView(JFrame existingFrame){
+        this.frame = existingFrame;
         //hard code of a heart template
         //will eventually be replaced once controllers are complete
         Cell[][] cells = new Cell[][]{
@@ -115,6 +116,7 @@ public class TemplateView extends Menu {
         backToSelect.setBounds(10, 10, 100, 25);
         backToSelect.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+                frame.getContentPane().removeAll();
                 TemplateSelectMenuView select = new TemplateSelectMenuView(frame);
                 select.display();
                 frame.revalidate();
@@ -127,6 +129,7 @@ public class TemplateView extends Menu {
         settingsButton.setBounds(390, 10, 100, 25);
         settingsButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+                frame.getContentPane().removeAll();
                 SettingsView settingsView = new SettingsView(frame);
                 settingsView.display();
                 frame.revalidate();
@@ -139,6 +142,7 @@ public class TemplateView extends Menu {
         leaderBoardButton.setBounds(10, 45, 100, 25);
         leaderBoardButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+                frame.getContentPane().removeAll();
                 LeaderBoardView lbview = new LeaderBoardView(frame);
                 lbview.display();
                 frame.revalidate();
