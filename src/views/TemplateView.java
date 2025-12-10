@@ -1,0 +1,148 @@
+package views;
+
+import models.*;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.HashMap;
+import java.util.HashSet;
+
+public class TemplateView extends Menu{
+    private Template template;
+    private Color selectedColor = null;
+    /**
+     * This method is a constructor for the TemplateView
+     */
+    public TemplateView(){
+        //hard code of a heart template
+        //will eventually be replaced once controllers are complete
+        Cell[][] cells = new Cell[][]{
+                {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
+                {new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK)},
+                {new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED)},
+                {new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED)},
+                {new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED)},
+                {new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK)},
+                {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
+                {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
+                {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
+                {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
+        };
+        template = new Template(TemplateDifficulty.EASY, cells);
+        createButtons();
+        JPanel panel = new JPanel();
+        panel.setLayout(new GridLayout(cells.length, cells[0].length));
+        panel.setBounds(100, 75, 300, 300);
+        HashSet<Color> colors = new HashSet<>();
+        //displaying the cells on a panel
+        for(int i = 0; i < cells.length; i++){
+            for(int j = 0; j < cells[i].length; j++){
+                colors.add(cells[i][j].getColor());
+                JPanel cellPanel = new JPanel();
+                JLabel number = new JLabel(String.valueOf(cells[i][j].getNumber()));
+                cellPanel.add(number);
+                cellPanel.setBackground(Color.WHITE);
+                final int x = i;
+                final int y = j;
+                //changing the color of the cell when clicked
+                //if the selected color matches the correct color of the cell
+                cellPanel.addMouseListener(new MouseAdapter() {
+                    public void mouseReleased(MouseEvent e) {
+                        Color correctColor = cells[x][y].getColor();
+                        if (selectedColor == null) return;
+                        if (selectedColor.equals(correctColor)) {
+                            cellPanel.setBackground(correctColor);
+                            number.setVisible(false);
+                        }
+                    }
+                });
+                panel.add(cellPanel);
+            }
+        }
+        frame.add(panel);
+        HashMap<Color, Integer> colorToNumber = new HashMap<>();
+        for (int i = 0; i < cells.length; i++){
+            for (int j = 0; j < cells[i].length; j++){
+                Color cellColor = cells[i][j].getColor();
+                int cellNumber = cells[i][j].getNumber();
+                colorToNumber.putIfAbsent(cellColor, cellNumber);
+            }
+        }
+        //creating color selection buttons
+        JPanel colorButtons = new JPanel(new FlowLayout());
+        colorButtons.setBounds(0, 400, 500, 150);
+        ButtonGroup colorButtonGroup = new ButtonGroup();
+        for(Color c:colors){
+            JRadioButton colorSelector = new JRadioButton(getColorName(c) + " (" + colorToNumber.get(c) + ")");
+            colorButtonGroup.add(colorSelector);
+            colorButtons.add(colorSelector);
+            colorSelector.addActionListener(e -> selectedColor = c);
+        }
+        frame.add(colorButtons, BorderLayout.SOUTH);
+    }
+
+    /**
+     * This method takes in a java.awt.Color object and returns a string that
+     * corresponds to that color
+     * @param c the java.awt.Color object the method takes in
+     * @return a String that describes the color
+     */
+    private String getColorName(Color c){
+        if(c.equals(Color.YELLOW)) return "Yellow";
+        if(c.equals(Color.BLUE)) return "Blue";
+        if(c.equals(Color.RED)) return "Red";
+        if(c.equals(Color.GREEN)) return "Green";
+        if(c.equals(Color.BLACK)) return "Black";
+        if(c.equals(Color.MAGENTA)) return "Magenta";
+        if(c.equals(Color.ORANGE)) return "Orange";
+        if(c.equals(Color.PINK)) return "Pink";
+        if(c.equals(Color.CYAN)) return "Cyan";
+        if(c.equals(Color.LIGHT_GRAY)) return "LightGray";
+        if(c.equals(Color.DARK_GRAY)) return "DarkGray";
+        if(c.equals(Color.GRAY)) return "Gray";
+        if(c.equals(Color.WHITE)) return "White";
+        return "Custom (" + c.getRed() + "," + c.getGreen() + "," + c.getBlue() + ")";
+    }
+
+    /**
+     * This method creates the changing menu buttons for the Template View,
+     * including navigation to the Settings, Leaderboard, and TemplateSelect
+     * pages
+     */
+    public void createButtons(){
+        //navigation to template selection
+        JButton backToSelect = new JButton("Back");
+        backToSelect.setBounds(10, 10, 100, 25);
+        frame.add(backToSelect);
+        //navigation to settings menu
+        JButton settingsButton = new JButton("Settings");
+        settingsButton.setBounds(390, 10, 100, 25);
+        settingsButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                SettingsView settingsView = new SettingsView();
+                settingsView.display();
+            }
+        });
+        frame.add(settingsButton);
+        //navigation to leaderboard
+        JButton leaderBoardButton = new JButton("LeaderBoard");
+        leaderBoardButton.setBounds(10, 45, 100, 25);
+        leaderBoardButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                LeaderBoardView lbview = new LeaderBoardView();
+                lbview.display();
+            }
+        });
+        frame.add(leaderBoardButton);
+    }
+
+    /**
+     * This method shows the stopwatch to the user if competitive mode has
+     * been enabled in Settings.
+     */
+    public void showStopwatch(){
+        //if competitve mode switch is on
+            // create a stopwatch and display it
+    }
+}
