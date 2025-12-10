@@ -1,4 +1,6 @@
-package models;
+package main.java.models;
+import models.TemplateDifficulty;
+
 import java.time.Duration;
 import java.time.Instant;
 

@@ -1,11 +1,11 @@
-package views;
+package main.java.views;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-public class LeaderBoardView extends Menu{
+public class LeaderBoardView extends Menu {
     //these are just hardcoded values, will change once controllers are done
     String[] highscores = {"banana123", "67lover", "softwaredesignbiggestfan"};
     /**

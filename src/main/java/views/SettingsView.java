@@ -1,9 +1,9 @@
-package views;
+package main.java.views;
 
 import javax.swing.*;
 import java.awt.*;
 
-public class SettingsView extends Menu{
+public class SettingsView extends Menu {
     /**
      * This method is the constructor for the SettingsView class
      */

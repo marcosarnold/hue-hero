@@ -1,5 +1,7 @@
-package views;
+package main.java.views;
 
+import main.java.models.Cell;
+import main.java.models.Template;
 import models.*;
 
 import javax.swing.*;
@@ -8,7 +10,7 @@ import java.awt.event.*;
 import java.util.HashMap;
 import java.util.HashSet;
 
-public class TemplateView extends Menu{
+public class TemplateView extends Menu {
     private Template template;
     private Color selectedColor = null;
     /**

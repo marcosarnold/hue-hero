@@ -1,4 +1,4 @@
-package views;
+package main.java.views;
 
 import javax.swing.*;
 import java.awt.*;
