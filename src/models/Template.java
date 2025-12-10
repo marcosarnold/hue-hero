@@ -1,5 +1,4 @@
-package main.java.models;
-import models.TemplateDifficulty;
+package models;
 
 import java.time.Duration;
 import java.time.Instant;

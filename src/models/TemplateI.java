@@ -11,7 +11,7 @@ public interface TemplateI {
      * @param y value of coordinate
      * @return the instance of the cell
      */
-    CellI getCell(int x, int y);
+    models.CellI getCell(int x, int y);
 
     /**
      * @return the height length of a template

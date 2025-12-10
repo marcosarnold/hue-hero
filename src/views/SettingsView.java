@@ -1,7 +1,9 @@
-package main.java.views;
+package views;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public class SettingsView extends Menu {
     /**
@@ -18,6 +20,12 @@ public class SettingsView extends Menu {
         frame.add(competitiveSwitch);
         JButton backtoMain = new JButton("Main Menu");
         backtoMain.setBounds(200, 350, 100, 25);
+        backtoMain.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                MainMenuView main = new MainMenuView(frame);
+                main.display();
+            }
+        });
         frame.add(backtoMain);
     }
 }

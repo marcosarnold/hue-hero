@@ -1,6 +1,4 @@
-package main.java;
-
-import main.java.views.*;
+import views.*;
 
 public class Main {
     public static void main(String[] args) {

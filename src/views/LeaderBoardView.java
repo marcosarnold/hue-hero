@@ -1,4 +1,4 @@
-package main.java.views;
+package views;
 
 import javax.swing.*;
 import java.awt.*;
@@ -46,6 +46,12 @@ public class LeaderBoardView extends Menu {
         //navigation to the main menu
         JButton MainMenuButton = new JButton("Main Menu");
         MainMenuButton.setBounds(200, 365, 100, 25);
+        MainMenuButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                MainMenuView main = new MainMenuView(frame);
+                main.display();
+            }
+        });
         frame.add(MainMenuButton);
     }
 }

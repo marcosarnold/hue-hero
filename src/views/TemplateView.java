@@ -1,7 +1,4 @@
-package main.java.views;
-
-import main.java.models.Cell;
-import main.java.models.Template;
+package views;
 import models.*;
 
 import javax.swing.*;
@@ -116,6 +113,12 @@ public class TemplateView extends Menu {
         //navigation to template selection
         JButton backToSelect = new JButton("Back");
         backToSelect.setBounds(10, 10, 100, 25);
+        backToSelect.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                TemplateSelectMenuView select = new TemplateSelectMenuView(frame);
+                select.display();
+            }
+        });
         frame.add(backToSelect);
         //navigation to settings menu
         JButton settingsButton = new JButton("Settings");
