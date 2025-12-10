@@ -12,18 +12,20 @@ public class SettingsView extends Menu {
     public SettingsView(JFrame existingFrame) {
         this.frame = existingFrame;
         JLabel title = new JLabel("SETTINGS");
-        Font newFont = new Font("Arial", Font.BOLD, 30);
+        Font newFont = new Font("Arial", Font.BOLD, 60);
         title.setFont(newFont);
-        title.setBounds(160,20,300,100);
+        title.setHorizontalAlignment(JLabel.CENTER);
+        title.setBounds(0,20,500,100);
         frame.add(title);
         JCheckBox competitiveSwitch = new JCheckBox("Competitive Mode");
-        competitiveSwitch.setBounds(150, 100, 200, 30);
+        competitiveSwitch.setBounds(150, 150, 200, 30);
         frame.add(competitiveSwitch);
         JCheckBox musicSwitch = new JCheckBox("Music Mode");
-        musicSwitch.setBounds(150, 150, 200, 30);
+        musicSwitch.setBounds(150, 200, 200, 30);
         frame.add(musicSwitch);
         JButton backtoMain = new JButton("Main Menu");
-        backtoMain.setBounds(200, 350, 100, 25);
+        backtoMain.setBounds(150, 300, 200, 50);
+        backtoMain.setFont(new Font("Arial", Font.PLAIN, 20));
         backtoMain.addActionListener(e -> toMain());
         frame.add(backtoMain);
     }

@@ -4,14 +4,18 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.SQLException;
+
+import controllers.*;
+import models.*;
 
 public class LeaderBoardView extends Menu {
-    //these are just hardcoded values, will change once controllers are done
-    String[] highscores = {"banana123", "67lover", "softwaredesignbiggestfan"};
+    String[] highscores;
+    //LeaderboardControllerI lbcontroller;
     /**
      * This method is a constructor for the LeaderBoard view
      */
-    public LeaderBoardView(JFrame existingFrame) {
+    public LeaderBoardView(JFrame existingFrame){
         this.frame = existingFrame;
         JLabel title = new JLabel("LEADERBOARD");
         Font newFont = new Font("Arial", Font.BOLD, 60);
@@ -20,6 +24,7 @@ public class LeaderBoardView extends Menu {
         title.setHorizontalAlignment(JLabel.CENTER);
         frame.add(title);
         createButtons();
+        highscores = new String[]{"banana123", "67lover", "softwaredesignbiggestfan"};
         for (int i = 0; i < highscores.length; i++) {
             JLabel scoreLabel = new JLabel((i+1) + ". " + highscores[i]);
             Font scoreFont = new Font("Arial", Font.PLAIN ,25);

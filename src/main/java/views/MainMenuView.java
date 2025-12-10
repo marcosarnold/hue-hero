@@ -2,6 +2,7 @@ package views;
 
 import javax.swing.*;
 import java.awt.Font;
+import java.sql.SQLException;
 
 public class MainMenuView extends Menu {
 
@@ -50,8 +51,8 @@ public class MainMenuView extends Menu {
 
         leaderboardButton.addActionListener(e -> {
             frame.getContentPane().removeAll();
-            LeaderBoardView leaderBoardMenu = new LeaderBoardView(frame);
-            leaderBoardMenu.display();
+            LeaderBoardView lb = new LeaderBoardView(frame);
+            lb.display();
             frame.revalidate();
             frame.repaint();
         });
