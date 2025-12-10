@@ -127,7 +127,7 @@ public class TemplateView extends Menu {
         settingsButton.setBounds(390, 10, 100, 25);
         settingsButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                SettingsView settingsView = new SettingsView();
+                SettingsView settingsView = new SettingsView(frame);
                 settingsView.display();
                 frame.revalidate();
                 frame.repaint();
@@ -139,7 +139,7 @@ public class TemplateView extends Menu {
         leaderBoardButton.setBounds(10, 45, 100, 25);
         leaderBoardButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                LeaderBoardView lbview = new LeaderBoardView();
+                LeaderBoardView lbview = new LeaderBoardView(frame);
                 lbview.display();
                 frame.revalidate();
                 frame.repaint();
