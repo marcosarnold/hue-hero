@@ -14,19 +14,20 @@ public class LeaderBoardView extends Menu {
     public LeaderBoardView(JFrame existingFrame) {
         this.frame = existingFrame;
         JLabel title = new JLabel("LEADERBOARD");
-        Font newFont = new Font("Arial", Font.BOLD, 30);
+        Font newFont = new Font("Arial", Font.BOLD, 60);
         title.setFont(newFont);
-        title.setBounds(140,10,300,100);
+        title.setBounds(0, 35, 500, 60);
+        title.setHorizontalAlignment(JLabel.CENTER);
         frame.add(title);
         createButtons();
         for (int i = 0; i < highscores.length; i++) {
-            JPanel scorePanel = new JPanel();
-            scorePanel.setBackground(Color.BLACK);
             JLabel scoreLabel = new JLabel((i+1) + ". " + highscores[i]);
-            scoreLabel.setForeground(Color.WHITE);
-            scorePanel.add(scoreLabel);
-            scorePanel.setBounds(150,100 + i*75,200,50);
-            frame.add(scorePanel);
+            Font scoreFont = new Font("Arial", Font.PLAIN ,25);
+            scoreLabel.setFont(scoreFont);
+            scoreLabel.setForeground(Color.BLACK);
+            scoreLabel.setBounds(0,125 + i*50,500,30);
+            scoreLabel.setHorizontalAlignment(JLabel.CENTER);
+            frame.add(scoreLabel);
         }
     }
 
@@ -36,12 +37,14 @@ public class LeaderBoardView extends Menu {
     public void createButtons(){
         //navigation to the settings menu
         JButton settingsButton = new JButton("Settings");
-        settingsButton.setBounds(200, 325, 100, 25);
+        settingsButton.setBounds(150, 300, 200, 50);
+        settingsButton.setFont(new Font("Arial", Font.PLAIN, 20));
         settingsButton.addActionListener(e -> toSettings());
         frame.add(settingsButton);
         //navigation to the main menu
         JButton MainMenuButton = new JButton("Main Menu");
-        MainMenuButton.setBounds(200, 365, 100, 25);
+        MainMenuButton.setBounds(150, 360, 200, 50);
+        MainMenuButton.setFont(new Font("Arial", Font.PLAIN, 20));
         MainMenuButton.addActionListener(e -> toMain());
         frame.add(MainMenuButton);
     }
