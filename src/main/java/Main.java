@@ -1,9 +1,14 @@
-import views.*;
+import views.SignInMenuView;
+import java.sql.Connection;
 
 public class Main {
     public static void main(String[] args) {
-        // Start with Sign In menu
-        SignInMenuView signInMenu = new SignInMenuView();
-        signInMenu.display();
+        try {
+            Connection connection = controllers.ConnectionFactory.getConnection();
+            SignInMenuView signInMenu = new SignInMenuView(connection);
+            signInMenu.display();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

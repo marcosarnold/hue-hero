@@ -1,7 +1,14 @@
 package views;
 
+import controllers.UserManagementController;
+import controllers.UserManagementControllerI;
+import models.AccountI;
+
 import javax.swing.*;
 import java.awt.Font;
+import java.sql.Connection;
+import java.sql.SQLException;
+
 
 /*
  * This class represents the "Sign-In" Menu
@@ -9,15 +16,24 @@ import java.awt.Font;
  */
 public class SignInMenuView extends Menu {
 
+    // Text Field for Username Input
     private JTextField nameField;
+    private UserManagementControllerI userController;
 
-    // "Sign-In" Menu Constructor
-    public SignInMenuView() {
+    /**
+     * Constructor for SignInMenuView()
+     *
+     */
+    public SignInMenuView(Connection connection) throws SQLException {
         super();
+        this.userController = new UserManagementController(connection);
         setupUI();
     }
 
-    // Sets up Java Swing components for the "Sign-In" Menu
+    /**
+     *  Sets up Java Swing components for the "Sign-In" Menu
+     *  Adds the Title, Username text field, and configures Action Listeners.
+      */
     private void setupUI() {
         // "Hue Hero" JLabel 
         JLabel title = new JLabel("<html>HUE<br>HERO</html>");
@@ -41,23 +57,34 @@ public class SignInMenuView extends Menu {
         nameField.addActionListener(e -> signIn());
     }
 
-    /*
-     * This method handles the sign-in process when the user presses Enter
-     * It retrieves the username, validates it, and transitions to the Main Menu
+    /**
+     * Handles the sign-in process: retrieves or creates an Account via the controller
      */
     private void signIn() {
-        String username = nameField.getText();
+        String username = nameField.getText().trim();
 
-        // Simple validation to check if username is not empty
-        if (!username.isEmpty()) {
+        // Show Error Message if Username field is Empty
+        if (username.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "Please enter a username. Thank you!",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            // Get or create account
+            AccountI account = userController.getAccount(username);
+            System.out.println("Signed in as: " + account.getUsername());
+
+            // Move to Main Menu
             frame.getContentPane().removeAll();
-
-            // Open "Main Menu" using the existing frame
             MainMenuView mainMenu = new MainMenuView(frame);
             mainMenu.setupUI();
-
             frame.revalidate();
             frame.repaint();
+
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(frame, "Database error. Try again.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }
