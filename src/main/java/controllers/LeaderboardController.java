@@ -1,25 +1,21 @@
 package controllers;
 
+import models.Account;
 import models.AccountI;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
 
 // TODO javadoc & tests
 
 public class LeaderboardController implements LeaderboardControllerI {
-    private final Connection connection;
     private final PreparedStatement getTemplateProgresses;
     private final PreparedStatement getNumUsersWithProgress;
 
     public LeaderboardController(Connection connection) throws SQLException {
-        this.connection = connection;
 
         getTemplateProgresses = connection.prepareStatement(
                 "SELECT username,height,width,inprogress,stopwatch " +
@@ -59,8 +55,8 @@ public class LeaderboardController implements LeaderboardControllerI {
 
                 if (!isAlreadyInLeaderboard) {
                     currentLeaderboardEntries++;
-                    // TODO create actual Account here
-                    leaderboard[currentLeaderboardEntries] = null;
+                    leaderboard[currentLeaderboardEntries] = new Account(result.getString("username"));
+                    leaderboard[currentLeaderboardEntries].setScore(scoreForthisTemplate);
                 }
             }
         }

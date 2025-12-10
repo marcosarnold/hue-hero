@@ -1,9 +1,8 @@
 package controllers;
 
-import models.CellI;
-import models.TemplateDifficulty;
-import models.TemplateI;
+import models.*;
 
+import java.awt.*;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,8 +10,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 
 public class TemplatesListController implements TemplatesListControllerI {
-    private PreparedStatement getAllTemplateIDsAndDifficulties;
-    private PreparedStatement getCells;
+    private final PreparedStatement getAllTemplateIDsAndDifficulties;
+    private final PreparedStatement getCells;
 
     public TemplatesListController(Connection connection) throws SQLException {
         this.getAllTemplateIDsAndDifficulties = connection.prepareStatement(
@@ -27,14 +26,18 @@ public class TemplatesListController implements TemplatesListControllerI {
         );
     }
 
-    private CellI[][] getCells(int templateID, int templateWidth, int templateHeight) throws SQLException {
-        CellI[][] cells = new CellI[templateWidth][templateHeight];
+    private Cell[][] getCells(int templateID, int templateWidth, int templateHeight) throws SQLException {
+        Cell[][] cells = new Cell[templateWidth][templateHeight];
         this.getCells.setInt(1, templateID);
         ResultSet result = getCells.executeQuery();
 
         while (result.next()) {
-            // TODO instantiation
-            cells[result.getInt("x")][result.getInt("y")] = null;
+            Color color = new Color(
+                    result.getInt("colorr"),
+                    result.getInt("colorg"),
+                    result.getInt("colorb")
+            );
+            cells[result.getInt("x")][result.getInt("y")] = new Cell(result.getInt("number"), color);
         }
 
         return cells;
@@ -66,12 +69,9 @@ public class TemplatesListController implements TemplatesListControllerI {
 
             int id = templatesSQL.getInt("id");
 
-            CellI[][] cells = getCells(id, templatesSQL.getInt("width"), templatesSQL.getInt("height"));
+            Cell[][] cells = getCells(id, templatesSQL.getInt("width"), templatesSQL.getInt("height"));
 
-            // TODO actual instantiation
-            templates.add(
-                    null
-            );
+            templates.add(new Template(id, difficulty, cells));
         }
 
         TemplateI[] ret = new TemplateI[0];

@@ -10,10 +10,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class TemplateController implements TemplateControllerI {
-    private TemplateI template;
-    private PreparedStatement setUserTemplateCell;
-    private PreparedStatement getUserTemplateCell;
-    private PreparedStatement insertUserTemplateCell;
+    private final TemplateI template;
+    private final PreparedStatement setUserTemplateCell;
+    private final PreparedStatement getUserTemplateCell;
+    private final PreparedStatement insertUserTemplateCell;
 
     public TemplateController(Connection connection, TemplateI template, AccountI account) throws SQLException {
         this.template = template;
@@ -26,7 +26,7 @@ public class TemplateController implements TemplateControllerI {
                         "AND tid = ?;"
         );
         setUserTemplateCell.setString(4, account.getUsername());
-        setUserTemplateCell.setInt(5, template.getID());
+        setUserTemplateCell.setInt(5, template.getTemplateID());
 
         getUserTemplateCell = connection.prepareStatement(
                 "SELECT isfilled " +
@@ -37,7 +37,7 @@ public class TemplateController implements TemplateControllerI {
                         "AND tid=?;"
         );
         getUserTemplateCell.setString(3, account.getUsername());
-        getUserTemplateCell.setInt(4, template.getID());
+        getUserTemplateCell.setInt(4, template.getTemplateID());
 
         insertUserTemplateCell = connection.prepareStatement(
                 "INSERT " +
@@ -45,7 +45,7 @@ public class TemplateController implements TemplateControllerI {
                         "VALUES (?, ?, ?, ?, ?);"
         );
         insertUserTemplateCell.setString(3, account.getUsername());
-        insertUserTemplateCell.setInt(4, template.getID());
+        insertUserTemplateCell.setInt(4, template.getTemplateID());
     }
 
     /**
@@ -78,9 +78,7 @@ public class TemplateController implements TemplateControllerI {
         int score = 0;
         for (int x = 0; x < this.template.getWidth(); x++) {
             for (int y = 0; y < this.template.getHeight(); y++) {
-                // TODO don't know why this interface is defined like this, but it's weird and we should fix it
-                if (template.getCell(x, y).getFill(template.getCell(x, y).getNumber(),
-                        template.getCell(x, y).getColor())) {
+                if (template.getCell(x, y).isFilled()) {
                     score += 100;
                 }
             }
@@ -114,12 +112,7 @@ public class TemplateController implements TemplateControllerI {
                     if (e.getMessage().equals("Illegal operation on empty result set.")) {
                         this.insertUserTemplateCell.setInt(1, x);
                         this.insertUserTemplateCell.setInt(2, y);
-                        this.insertUserTemplateCell.setBoolean(5,
-                                this.template.getCell(x, y).getFill(
-                                        this.template.getCell(x, y).getNumber(),
-                                        this.template.getCell(x, y).getColor()
-                                )
-                        );
+                        this.insertUserTemplateCell.setBoolean(5, this.template.getCell(x, y).isFilled());
                         this.insertUserTemplateCell.executeUpdate();
                         continue;
                     } else {
@@ -127,8 +120,7 @@ public class TemplateController implements TemplateControllerI {
                     }
                 }
 
-                this.setUserTemplateCell.setBoolean(1, this.template.getCell(x, y).getFill(
-                        this.template.getCell(x, y).getNumber(), this.template.getCell(x, y).getColor()));
+                this.setUserTemplateCell.setBoolean(1, this.template.getCell(x, y).isFilled());
                 this.setUserTemplateCell.setInt(2, x);
                 this.setUserTemplateCell.setInt(3, y);
                 this.setUserTemplateCell.executeUpdate();

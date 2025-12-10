@@ -9,19 +9,13 @@ import java.sql.SQLException;
 import java.time.Instant;
 
 public class StopwatchController implements StopwatchControllerI {
-    private Connection connection;
-    private AccountI account;
-    private TemplateI template;
     private int cumulativeSecondsOnStopwatch;
     private int cumulativeSecondsSinceUserWasActive;
     private long timeOfLastStopwatchUpdate;
     private boolean userIsInactive;
-    private PreparedStatement setStopwatch;
+    private final PreparedStatement setStopwatch;
 
     public StopwatchController(Connection connection, AccountI account, TemplateI template) throws SQLException {
-        this.connection = connection;
-        this.account = account;
-        this.template = template;
         this.cumulativeSecondsOnStopwatch = 0;
         this.timeOfLastStopwatchUpdate = Instant.now().getEpochSecond();
         this.setStopwatch = connection.prepareStatement(
@@ -30,7 +24,7 @@ public class StopwatchController implements StopwatchControllerI {
                         "WHERE tid = ? " +
                         "AND username = ?;"
         );
-        setStopwatch.setInt(2, template.getID());
+        setStopwatch.setInt(2, template.getTemplateID());
         setStopwatch.setString(3, account.getUsername());
     }
 

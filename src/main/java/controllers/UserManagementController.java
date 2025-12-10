@@ -1,5 +1,6 @@
 package controllers;
 
+import models.Account;
 import models.AccountI;
 
 import java.sql.Connection;
@@ -8,8 +9,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class UserManagementController implements UserManagementControllerI {
-    private PreparedStatement getAccount;
-    private PreparedStatement insertAccount;
+    private final PreparedStatement getAccount;
+    private final PreparedStatement insertAccount;
 
     public UserManagementController(Connection connection) throws SQLException {
         this.getAccount = connection.prepareStatement(
@@ -48,7 +49,6 @@ public class UserManagementController implements UserManagementControllerI {
             }
         }
 
-        // TODO instantiation
-        return null;
+        return new Account(name);
     }
 }
