@@ -29,4 +29,6 @@ replay_pid*
 out/*
 target/*
 
+.env
+
 *.DS_Store

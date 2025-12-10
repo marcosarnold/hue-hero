@@ -49,7 +49,7 @@ public class ConnectionFactoryTests {
     @Order(2)
     void testCreateTables() {
         Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
-        if (dotenv.get("IN_CI").equals("1")) {
+        if (dotenv.get("IN_CI") != null && dotenv.get("IN_CI").equals("1")) {
             try {
                 PreparedStatement statement = connection.prepareStatement("DROP TABLE IF EXISTS account;");
                 statement.executeUpdate();
