@@ -9,7 +9,8 @@ public class SettingsView extends Menu {
     /**
      * This method is the constructor for the SettingsView class
      */
-    public SettingsView(){
+    public SettingsView(JFrame existingFrame) {
+        this.frame = existingFrame;
         JLabel title = new JLabel("SETTINGS");
         Font newFont = new Font("Arial", Font.BOLD, 30);
         title.setFont(newFont);
@@ -22,8 +23,12 @@ public class SettingsView extends Menu {
         backtoMain.setBounds(200, 350, 100, 25);
         backtoMain.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                MainMenuView main = new MainMenuView(frame);
-                main.display();
+                frame.getContentPane().removeAll();
+
+                // Open "Main Menu" using the existing frame
+                MainMenuView mainMenu = new MainMenuView(frame);
+                mainMenu.setupUI();
+
                 frame.revalidate();
                 frame.repaint();
             }
