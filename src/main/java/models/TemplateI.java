@@ -22,4 +22,9 @@ public interface TemplateI {
      * @return the width length of a template
      */
     int getWidth();
+
+    /**
+     * @return the template id for a template
+     */
+    int getTemplateID();
 }

@@ -3,12 +3,14 @@ package models;
 public class Template implements TemplateI {
     private final Cell[][] cells;
     private final TemplateDifficulty difficulty;
-
+    private int templateID;
     /**
+     * @param templateID - the ID associated with the template
      * @param difficulty - the difficulty assigned to a certain template
      * @param cells - the 2d array of cells representing the template
      */
-    public Template(TemplateDifficulty difficulty, Cell[][] cells) {
+    public Template(int templateID, TemplateDifficulty difficulty, Cell[][] cells) {
+        this.templateID = templateID;
         this.difficulty = difficulty;
         this.cells = cells;
     }
@@ -41,5 +43,12 @@ public class Template implements TemplateI {
      */
     public int getWidth() {
         return cells.length > 0 ? cells[0].length : 0;
+    }
+
+    /**
+     * @return the template id for a template
+     */
+    public int getTemplateID() {
+        return templateID;
     }
 }

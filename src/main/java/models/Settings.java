@@ -1,7 +1,7 @@
 package models;
 
 public class Settings implements SettingsI {
-    boolean stopwatch;
+    private boolean stopwatch;
 
     /**
      * @param stopwatch the boolean status for the stopwatch

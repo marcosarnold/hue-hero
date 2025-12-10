@@ -6,69 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.awt.*;
 
-class AccountTest {
-
-    @Test
-    void addTemplate() {
-        Assertions.assertDoesNotThrow(() -> {
-            Cell[][] cells = new Cell[5][5];
-            Template template = new Template(TemplateDifficulty.EASY, cells);
-
-            Account account = new Account("jg");
-            account.addTemplate(1, (TemplateI) template);
-            account.addTemplate(1, (TemplateI) template);
-        });
-    }
-
-    @Test
-    void setSettings() {
-        Assertions.assertDoesNotThrow(() -> {
-            Settings settings = new Settings(true);
-            Assertions.assertTrue(settings.getStopwatchIsEnabled());
-
-            settings = new Settings(false);
-            Assertions.assertFalse(settings.getStopwatchIsEnabled());
-        });
-    }
-
-    @Test
-    void updateTemplateProgress() {
-        Account account = new Account("jg");
-        Cell[][] cells = new Cell[5][5];
-        Template template = new Template(TemplateDifficulty.EASY, cells);
-        UserTemplateProgress progress = new UserTemplateProgress(template);
-        account.updateTemplateProgress(1, progress);
-
-        Assertions.assertFalse(progress.getStatus());
-        cells = new Cell[999][999];
-        for(int i = 0; i < 999; i++) {
-            for(int j = 0; j < 999; j++) {
-                Color color = new Color(0, 0, 0);
-                cells[i][j] = new Cell(0, color);
-            }
-        }
-
-        int count = 0;
-        for(int i = 0; i < 999; i++) {
-            for(int j = 0; j < 999; j++) {
-                if (cells[i][j] != null) {
-                    count++;
-                }
-            }
-        }
-
-        if(count == 999*999) {
-            progress.setStatus(true);
-        }
-        account.updateTemplateProgress(1, progress);
-        Assertions.assertTrue(progress.getStatus());
-        cells[6][7] = null;
-        progress = new UserTemplateProgress(template);
-        account.updateTemplateProgress(1, progress);
-        Assertions.assertFalse(progress.getStatus());
-    }
-
-    @Test
+class AccountTest { @Test
     void setScore() {
         Account account = new Account("jg");
         Assertions.assertDoesNotThrow(() -> {
@@ -117,5 +55,14 @@ class AccountTest {
 
         a.setScore(6767);
         Assertions.assertEquals(0, a.compareTo(b));
+    }
+
+    @Test
+    void getTemplateID() {
+        Cell[][] cells = new Cell[5][5];
+        Template template = new Template(0, TemplateDifficulty.EASY, cells);
+        Assertions.assertEquals(0, template.getTemplateID());
+        template = new Template(6767, TemplateDifficulty.EASY, cells);
+        Assertions.assertEquals(6767, template.getTemplateID());
     }
 }

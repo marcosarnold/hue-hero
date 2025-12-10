@@ -38,7 +38,7 @@ class UserTemplateProgressTest {
                 }
             }
         }
-        Template template = new Template(TemplateDifficulty.EASY, cells2);
+        Template template = new Template(0, TemplateDifficulty.EASY, cells2);
         UserTemplateProgress progress = new UserTemplateProgress(template);
         if (count == 12) {
             progress.setStatus(true);
@@ -52,11 +52,11 @@ class UserTemplateProgressTest {
                 {purpleCell, redCell, cyanCell},
                 {cyanCell, null, purpleCell}
         };
-        template = new Template(TemplateDifficulty.EASY, cells2);
+        template = new Template(0, TemplateDifficulty.EASY, cells2);
         progress = new UserTemplateProgress(template);
         Assertions.assertFalse(progress.getStatus());
         cells2[1][1] = null;
-        template = new Template(TemplateDifficulty.EASY, cells2);
+        template = new Template(0, TemplateDifficulty.EASY, cells2);
         progress = new UserTemplateProgress(template);
         Assertions.assertFalse(progress.getStatus());
     }
@@ -64,7 +64,7 @@ class UserTemplateProgressTest {
     @Test
     void setStatus() {
         Cell[][] cells = new Cell[5][5];
-        Template template = new Template(TemplateDifficulty.EASY, cells);
+        Template template = new Template(0, TemplateDifficulty.EASY, cells);
         UserTemplateProgress progress = new UserTemplateProgress(template);
         Assertions.assertDoesNotThrow(() -> {
             progress.setStatus(true);

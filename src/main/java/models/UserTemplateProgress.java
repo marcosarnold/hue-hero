@@ -1,8 +1,8 @@
 package models;
 
 public class UserTemplateProgress implements UserTemplateProgressI {
-    Template template;
-    boolean status;
+    private Template template;
+    private boolean status;
 
     /**
      * @param template the template to store the progress for
