@@ -37,31 +37,34 @@ public class LeaderBoardView extends Menu {
         //navigation to the settings menu
         JButton settingsButton = new JButton("Settings");
         settingsButton.setBounds(200, 325, 100, 25);
-        settingsButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                frame.getContentPane().removeAll();
-                SettingsView settingsView = new SettingsView(frame);
-                settingsView.display();
-                frame.revalidate();
-                frame.repaint();
-            }
-        });
+        settingsButton.addActionListener(e -> toSettings());
         frame.add(settingsButton);
         //navigation to the main menu
         JButton MainMenuButton = new JButton("Main Menu");
         MainMenuButton.setBounds(200, 365, 100, 25);
-        MainMenuButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                frame.getContentPane().removeAll();
-
-                // Open "Main Menu" using the existing frame
-                MainMenuView mainMenu = new MainMenuView(frame);
-                mainMenu.setupUI();
-
-                frame.revalidate();
-                frame.repaint();
-            }
-        });
+        MainMenuButton.addActionListener(e -> toMain());
         frame.add(MainMenuButton);
+    }
+
+    /**
+     * This method directs the user to the settings menu
+     */
+    private void toSettings(){
+        frame.getContentPane().removeAll();
+        SettingsView settingsView = new SettingsView(frame);
+        settingsView.display();
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    /**
+     * This method directs the user to the main menu
+     */
+    private void toMain(){
+        frame.getContentPane().removeAll();
+        MainMenuView main = new MainMenuView(frame);
+        main.display();
+        frame.revalidate();
+        frame.repaint();
     }
 }

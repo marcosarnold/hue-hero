@@ -21,18 +21,18 @@ public class SettingsView extends Menu {
         frame.add(competitiveSwitch);
         JButton backtoMain = new JButton("Main Menu");
         backtoMain.setBounds(200, 350, 100, 25);
-        backtoMain.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                frame.getContentPane().removeAll();
-
-                // Open "Main Menu" using the existing frame
-                MainMenuView mainMenu = new MainMenuView(frame);
-                mainMenu.setupUI();
-
-                frame.revalidate();
-                frame.repaint();
-            }
-        });
+        backtoMain.addActionListener(e -> toMain());
         frame.add(backtoMain);
+    }
+
+    /**
+     * this method directs the user back to the main menu
+     */
+    private void toMain(){
+        frame.getContentPane().removeAll();
+        MainMenuView main = new MainMenuView(frame);
+        main.display();
+        frame.revalidate();
+        frame.repaint();
     }
 }

@@ -36,6 +36,19 @@ public class TemplateView extends Menu {
         panel.setBounds(100, 75, 300, 300);
         HashSet<Color> colors = new HashSet<>();
         //displaying the cells on a panel
+        displayCells(cells, colors, panel);
+        frame.add(panel);
+        //creating color selection buttons
+        makeColorButtons(colors, cells);
+    }
+
+    /**
+     * Creates the panel of cells to show to the user
+     * @param cells the array of cells to display
+     * @param colors a hashset of all the colors the template needs
+     * @param panel the panel to add all the cells to
+     */
+    public void displayCells(Cell[][] cells, HashSet<Color> colors, JPanel panel){
         for(int i = 0; i < cells.length; i++){
             for(int j = 0; j < cells[i].length; j++){
                 colors.add(cells[i][j].getColor());
@@ -60,7 +73,14 @@ public class TemplateView extends Menu {
                 panel.add(cellPanel);
             }
         }
-        frame.add(panel);
+    }
+
+    /**
+     * this method creates radiobuttons for the user to select a color to work with
+     * @param colors a hashset of colors to make buttons for
+     * @param cells the array of cells the template needs
+     */
+    public void makeColorButtons(HashSet<Color> colors, Cell[][] cells){
         HashMap<Color, Integer> colorToNumber = new HashMap<>();
         for (int i = 0; i < cells.length; i++){
             for (int j = 0; j < cells[i].length; j++){
@@ -69,7 +89,6 @@ public class TemplateView extends Menu {
                 colorToNumber.putIfAbsent(cellColor, cellNumber);
             }
         }
-        //creating color selection buttons
         JPanel colorButtons = new JPanel(new FlowLayout());
         colorButtons.setBounds(0, 400, 500, 150);
         ButtonGroup colorButtonGroup = new ButtonGroup();
@@ -81,7 +100,6 @@ public class TemplateView extends Menu {
         }
         frame.add(colorButtons, BorderLayout.SOUTH);
     }
-
     /**
      * This method takes in a java.awt.Color object and returns a string that
      * corresponds to that color
@@ -112,52 +130,52 @@ public class TemplateView extends Menu {
      */
     public void createButtons(){
         //navigation to template selection
-        JButton backToSelect = new JButton("Back");
-        backToSelect.setBounds(10, 10, 100, 25);
-        backToSelect.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                frame.getContentPane().removeAll();
-                TemplateSelectMenuView select = new TemplateSelectMenuView(frame);
-                select.display();
-                frame.revalidate();
-                frame.repaint();
-            }
-        });
-        frame.add(backToSelect);
+        JButton backToSelectButton = new JButton("Back");
+        backToSelectButton.setBounds(10, 10, 100, 25);
+        backToSelectButton.addActionListener(e -> backToSelectListener());
+        frame.add(backToSelectButton);
         //navigation to settings menu
         JButton settingsButton = new JButton("Settings");
         settingsButton.setBounds(390, 10, 100, 25);
-        settingsButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                frame.getContentPane().removeAll();
-                SettingsView settingsView = new SettingsView(frame);
-                settingsView.display();
-                frame.revalidate();
-                frame.repaint();
-            }
-        });
+        settingsButton.addActionListener(e -> toSettings());
         frame.add(settingsButton);
         //navigation to leaderboard
         JButton leaderBoardButton = new JButton("LeaderBoard");
         leaderBoardButton.setBounds(10, 45, 100, 25);
-        leaderBoardButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                frame.getContentPane().removeAll();
-                LeaderBoardView lbview = new LeaderBoardView(frame);
-                lbview.display();
-                frame.revalidate();
-                frame.repaint();
-            }
-        });
+        leaderBoardButton.addActionListener(e -> toLB());
         frame.add(leaderBoardButton);
     }
 
     /**
-     * This method shows the stopwatch to the user if competitive mode has
-     * been enabled in Settings.
+     * This method directs the user back to the Template Select Menu
      */
-    public void showStopwatch(){
-        //if competitve mode switch is on
-            // create a stopwatch and display it
+    private void backToSelectListener(){
+        frame.getContentPane().removeAll();
+        TemplateSelectMenuView select = new TemplateSelectMenuView(frame);
+        select.display();
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    /**
+     * This method directs the user to the settings menu
+     */
+    private void toSettings(){
+        frame.getContentPane().removeAll();
+        SettingsView settingsView = new SettingsView(frame);
+        settingsView.display();
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    /**
+     * This method directs the user to the leaderboard view
+     */
+    private void toLB(){
+        frame.getContentPane().removeAll();
+        LeaderBoardView lb = new LeaderBoardView(frame);
+        lb.display();
+        frame.revalidate();
+        frame.repaint();
     }
 }
