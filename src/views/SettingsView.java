@@ -19,6 +19,9 @@ public class SettingsView extends Menu {
         JCheckBox competitiveSwitch = new JCheckBox("Competitive Mode");
         competitiveSwitch.setBounds(150, 100, 200, 30);
         frame.add(competitiveSwitch);
+        JCheckBox musicSwitch = new JCheckBox("Music Mode");
+        musicSwitch.setBounds(150, 150, 200, 30);
+        frame.add(musicSwitch);
         JButton backtoMain = new JButton("Main Menu");
         backtoMain.setBounds(200, 350, 100, 25);
         backtoMain.addActionListener(e -> toMain());
