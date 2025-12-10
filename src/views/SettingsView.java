@@ -24,8 +24,13 @@ public class SettingsView extends Menu {
         backtoMain.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 frame.getContentPane().removeAll();
-                MainMenuView main = new MainMenuView(frame);
-                main.display();
+
+                // Open "Main Menu" using the existing frame
+                MainMenuView mainMenu = new MainMenuView(frame);
+                mainMenu.setupUI();
+
+                frame.revalidate();
+                frame.repaint();
             }
         });
         frame.add(backtoMain);

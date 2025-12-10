@@ -35,10 +35,26 @@ public class MainMenuView extends Menu {
         settingsButton.setBounds(150, 270, 200, 50);
         frame.add(settingsButton);
 
+        settingsButton.addActionListener(e -> {
+            frame.getContentPane().removeAll();
+            SettingsView settingsMenu = new SettingsView(frame);
+            settingsMenu.display();
+            frame.revalidate();
+            frame.repaint();
+        });
+
         JButton leaderboardButton = new JButton("Leaderboard");
         leaderboardButton.setFont(new Font("Arial", Font.PLAIN, 20));
         leaderboardButton.setBounds(150, 340, 200, 50);
         frame.add(leaderboardButton);
+
+        leaderboardButton.addActionListener(e -> {
+            frame.getContentPane().removeAll();
+            LeaderBoardView leaderBoardMenu = new LeaderBoardView(frame);
+            leaderBoardMenu.display();
+            frame.revalidate();
+            frame.repaint();
+        });
     }
 }
 
