@@ -11,7 +11,7 @@ public class Settings implements SettingsI {
     }
 
     /**
-     * Flips the setting of the stopwatch based off what was set beforehand
+     * @return the status of the stopwatch setting
      */
     public boolean getStopwatchIsEnabled() {
         return stopwatch;
