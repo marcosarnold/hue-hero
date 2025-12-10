@@ -4,7 +4,7 @@ import java.awt.Color;
 
 public interface CellI {
     /**
-     * @return none
+     * fills the cell with the color provided in the constructor when called
      */
     void fill();
 
@@ -19,9 +19,7 @@ public interface CellI {
     int getNumber();
 
     /**
-     * @param number of the cell
-     * @param color of the cell
-     * @return whether the square has been filled or not
+     * @return returns whether the cell has been filled
      */
-    boolean getFill(int number, Color color);
+    boolean isFilled();
 }
