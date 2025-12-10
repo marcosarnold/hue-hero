@@ -1,21 +1,19 @@
 package models;
 
 public interface AccountI {
-    /**
-     * @param template of the drawing
-     * @return none
-     */
-    void addTemplate(TemplateI template);
 
     /**
-     * @param settings the user wishes to alter
-     * @return none
+     * set the score passed in
      */
-    void setSettings(SettingsI settings);
+    void setScore(int score);
 
     /**
-     * @param ID of the template being worked on
-     * @param the progress done
+     * @return the score set
      */
-    void updateTemplateProgress(int templateID, UserTemplateProgressI progress);
+    int getScore();
+
+    /**
+     * @return the username of the account
+     */
+    String getUsername();
 }
