@@ -19,15 +19,17 @@ public class SignInMenuView extends Menu {
     // Text Field for Username Input
     private JTextField nameField;
     private UserManagementControllerI userController;
+    private Connection connection;
 
     /**
      * Constructor for SignInMenuView()
      *
      */
-    public SignInMenuView(Connection connection) throws SQLException {
-        super();
+    public SignInMenuView(JFrame frame, Connection connection) throws SQLException {
+        super(frame, connection, null);
         this.userController = new UserManagementController(connection);
         setupUI();
+
     }
 
     /**
@@ -60,7 +62,7 @@ public class SignInMenuView extends Menu {
     /**
      * Handles the sign-in process: retrieves or creates an Account via the controller
      */
-    private void signIn() {
+    private void signIn(){
         String username = nameField.getText().trim();
 
         // Show Error Message if Username field is Empty
@@ -74,10 +76,10 @@ public class SignInMenuView extends Menu {
             // Get or create account
             AccountI account = userController.getAccount(username);
             System.out.println("Signed in as: " + account.getUsername());
-
+            currentAccount = account;
             // Move to Main Menu
             frame.getContentPane().removeAll();
-            MainMenuView mainMenu = new MainMenuView(frame);
+            MainMenuView mainMenu = new MainMenuView(frame, bigConnection, currentAccount);
             mainMenu.setupUI();
             frame.revalidate();
             frame.repaint();

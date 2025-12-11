@@ -1,12 +1,16 @@
 package views;
 
+import models.AccountI;
+
 import javax.swing.*;
 import java.awt.*;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 public class TemplateSelectMenuView extends Menu {
 
-    public TemplateSelectMenuView(JFrame existingFrame) {
-        this.frame = existingFrame;
+    public TemplateSelectMenuView(JFrame frame, Connection connection, AccountI account) {
+        super(frame, connection, account);
         setupUI();  // build specific UI for this menu
     }
 
@@ -53,8 +57,12 @@ public class TemplateSelectMenuView extends Menu {
                 frame.getContentPane().removeAll();
 
                 // Open TemplateView using the same frame
-                TemplateView templateView = new TemplateView(frame);
-                templateView.display(); // if setupUI is public in TemplateView
+                TemplateView templateView = null;
+                try {
+                    templateView = new TemplateView(frame, bigConnection, currentAccount);
+                } catch (SQLException ex) {
+                    throw new RuntimeException(ex);
+                } // if setupUI is public in TemplateView
 
                 frame.revalidate();
                 frame.repaint();

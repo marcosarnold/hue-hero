@@ -1,13 +1,17 @@
 package views;
 
+import models.Account;
+import models.AccountI;
+
 import javax.swing.*;
 import java.awt.Font;
+import java.sql.Connection;
 import java.sql.SQLException;
 
 public class MainMenuView extends Menu {
 
-    public MainMenuView(JFrame existingFrame) {
-        this.frame = existingFrame;
+    public MainMenuView(JFrame frame, Connection connection, AccountI account) {
+        super(frame, connection, account);
         setupUI();
     }
 
@@ -25,7 +29,7 @@ public class MainMenuView extends Menu {
 
         templateSelectButton.addActionListener(e -> {
             frame.getContentPane().removeAll();
-            TemplateSelectMenuView templateMenu = new TemplateSelectMenuView(frame);
+            TemplateSelectMenuView templateMenu = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
             templateMenu.display();
             frame.revalidate();
             frame.repaint();
@@ -38,7 +42,7 @@ public class MainMenuView extends Menu {
 
         settingsButton.addActionListener(e -> {
             frame.getContentPane().removeAll();
-            SettingsView settingsMenu = new SettingsView(frame);
+            SettingsView settingsMenu = new SettingsView(frame, bigConnection, currentAccount);
             settingsMenu.display();
             frame.revalidate();
             frame.repaint();
@@ -51,7 +55,7 @@ public class MainMenuView extends Menu {
 
         leaderboardButton.addActionListener(e -> {
             frame.getContentPane().removeAll();
-            LeaderBoardView lb = new LeaderBoardView(frame);
+            LeaderBoardView lb = new LeaderBoardView(frame, bigConnection, currentAccount);
             lb.display();
             frame.revalidate();
             frame.repaint();

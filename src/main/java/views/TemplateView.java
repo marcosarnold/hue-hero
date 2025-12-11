@@ -1,5 +1,8 @@
 package views;
+import controllers.StopwatchController;
 import models.*;
+import java.sql.Connection;
+
 
 import javax.swing.*;
 import java.awt.*;
@@ -11,11 +14,15 @@ import java.util.HashSet;
 public class TemplateView extends Menu {
     private Template template;
     private Color selectedColor = null;
+    private JLabel stopwatchLabel;
+    private Timer stopwatchTimer;
+    private boolean userActive = false;
+    private StopwatchController stopwatchController;
     /**
      * This method is a constructor for the TemplateView
      */
-    public TemplateView(JFrame existingFrame){
-        this.frame = existingFrame;
+    public TemplateView(JFrame frame, Connection connection, AccountI account) throws SQLException {
+        super(frame, connection, null);
         //hard code of a heart template
         //will eventually be replaced once controllers are complete
         Cell[][] cells = new Cell[][]{
@@ -33,6 +40,7 @@ public class TemplateView extends Menu {
         template = new Template(1, TemplateDifficulty.EASY, cells);
         createButtons();
         JPanel panel = new JPanel();
+        createStopwatch(new StopwatchController(bigConnection, account, template));
         panel.setLayout(new GridLayout(cells.length, cells[0].length));
         panel.setBounds(100, 75, 300, 300);
         HashSet<Color> colors = new HashSet<>();
@@ -41,8 +49,39 @@ public class TemplateView extends Menu {
         frame.add(panel);
         //creating color selection buttons
         makeColorButtons(colors, cells);
+        frame.addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent e) {
+                try { stopwatchController.closeStopwatch();} catch (SQLException e1) {e1.printStackTrace();}
+            }
+        });
     }
-
+    public void createStopwatch(StopwatchController stopwatchController) {
+        this.stopwatchController = stopwatchController;
+        stopwatchLabel = new JLabel("00:00", SwingConstants.CENTER);
+        stopwatchLabel.setFont(new Font("Arial", Font.BOLD, 20));
+        stopwatchLabel.setBounds(175, 10, 150, 25);
+        frame.add(stopwatchLabel);
+        stopwatchTimer = new Timer(1000, e -> updateStopwatch());
+        stopwatchTimer.start();
+        frame.addWindowFocusListener(new WindowAdapter() {
+            public void windowLostFocus(WindowEvent e) {
+                stopwatchController.setUserIsInactive(true);
+            }
+            public void windowGainedFocus(WindowEvent e) {
+                userActive = true;
+            }
+        });
+    };
+    private void updateStopwatch() {
+        int seconds = stopwatchController.getCurrentTime(userActive);
+        userActive = false;
+        stopwatchLabel.setText(formatTime(seconds));
+    }
+    private String formatTime(int seconds) {
+        int mins = seconds / 60;
+        int secs = seconds % 60;
+        return String.format("%02d:%02d", mins, secs);
+    }
     /**
      * Creates the panel of cells to show to the user
      * @param cells the array of cells to display
@@ -63,6 +102,7 @@ public class TemplateView extends Menu {
                 //if the selected color matches the correct color of the cell
                 cellPanel.addMouseListener(new MouseAdapter() {
                     public void mouseReleased(MouseEvent e) {
+                        userActive = true;
                         Color correctColor = cells[x][y].getColor();
                         if (selectedColor == null) return;
                         if (selectedColor.equals(correctColor)) {
@@ -151,8 +191,9 @@ public class TemplateView extends Menu {
      * This method directs the user back to the Template Select Menu
      */
     private void backToSelectListener(){
+        try { stopwatchController.closeStopwatch(); } catch(SQLException e) { e.printStackTrace(); }
         frame.getContentPane().removeAll();
-        TemplateSelectMenuView select = new TemplateSelectMenuView(frame);
+        TemplateSelectMenuView select = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
         select.display();
         frame.revalidate();
         frame.repaint();
@@ -163,7 +204,7 @@ public class TemplateView extends Menu {
      */
     private void toSettings(){
         frame.getContentPane().removeAll();
-        SettingsView settingsView = new SettingsView(frame);
+        SettingsView settingsView = new SettingsView(frame, bigConnection, currentAccount);
         settingsView.display();
         frame.revalidate();
         frame.repaint();
@@ -174,7 +215,7 @@ public class TemplateView extends Menu {
      */
     private void toLB(){
         frame.getContentPane().removeAll();
-        LeaderBoardView lb = new LeaderBoardView(frame);
+        LeaderBoardView lb = new LeaderBoardView(frame, bigConnection, currentAccount);
         lb.display();
         frame.revalidate();
         frame.repaint();

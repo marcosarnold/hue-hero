@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.Connection;
 import java.sql.SQLException;
 
 import controllers.*;
@@ -15,8 +16,8 @@ public class LeaderBoardView extends Menu {
     /**
      * This method is a constructor for the LeaderBoard view
      */
-    public LeaderBoardView(JFrame existingFrame){
-        this.frame = existingFrame;
+    public LeaderBoardView(JFrame frame, Connection connection, AccountI account) {
+        super(frame, connection, account);
         JLabel title = new JLabel("LEADERBOARD");
         Font newFont = new Font("Arial", Font.BOLD, 60);
         title.setFont(newFont);
@@ -59,7 +60,7 @@ public class LeaderBoardView extends Menu {
      */
     private void toSettings(){
         frame.getContentPane().removeAll();
-        SettingsView settingsView = new SettingsView(frame);
+        SettingsView settingsView = new SettingsView(frame, bigConnection, currentAccount);
         settingsView.display();
         frame.revalidate();
         frame.repaint();
@@ -70,7 +71,7 @@ public class LeaderBoardView extends Menu {
      */
     private void toMain(){
         frame.getContentPane().removeAll();
-        MainMenuView main = new MainMenuView(frame);
+        MainMenuView main = new MainMenuView(frame, bigConnection, currentAccount);
         main.display();
         frame.revalidate();
         frame.repaint();

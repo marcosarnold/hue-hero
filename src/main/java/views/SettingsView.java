@@ -1,16 +1,20 @@
 package views;
 
+import models.Account;
+import models.AccountI;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.Connection;
 
 public class SettingsView extends Menu {
     /**
      * This method is the constructor for the SettingsView class
      */
-    public SettingsView(JFrame existingFrame) {
-        this.frame = existingFrame;
+    public SettingsView(JFrame frame, Connection connection, AccountI account) {
+        super(frame, connection, account);
         JLabel title = new JLabel("SETTINGS");
         Font newFont = new Font("Arial", Font.BOLD, 60);
         title.setFont(newFont);
@@ -35,7 +39,7 @@ public class SettingsView extends Menu {
      */
     private void toMain(){
         frame.getContentPane().removeAll();
-        MainMenuView main = new MainMenuView(frame);
+        MainMenuView main = new MainMenuView(frame, bigConnection, currentAccount);
         main.display();
         frame.revalidate();
         frame.repaint();
