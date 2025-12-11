@@ -3,7 +3,6 @@ import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
 
-
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -22,7 +21,7 @@ public class TemplateView extends Menu {
      * This method is a constructor for the TemplateView
      */
     public TemplateView(JFrame frame, Connection connection, AccountI account) throws SQLException {
-        super(frame, connection, null);
+        super(frame, connection, account);
         //hard code of a heart template
         //will eventually be replaced once controllers are complete
         Cell[][] cells = new Cell[][]{
@@ -72,15 +71,42 @@ public class TemplateView extends Menu {
             }
         });
     };
-    private void updateStopwatch() {
+    private void updateStopwatch(){
         int seconds = stopwatchController.getCurrentTime(userActive);
         userActive = false;
         stopwatchLabel.setText(formatTime(seconds));
+        if (isDone()) {
+            stopwatchTimer.stop();
+        }
     }
     private String formatTime(int seconds) {
         int mins = seconds / 60;
         int secs = seconds % 60;
         return String.format("%02d:%02d", mins, secs);
+    }
+
+    /**
+     * @return the progress completed on the template as a number 0-1
+     */
+    public double getTemplateProgress() {
+        int filled = 0;
+        int templateSize = template.getHeight() * template.getWidth();
+
+        for(int i = 0; i < template.getHeight(); i++) {
+            for(int j = 0; j < template.getWidth(); j++) {
+                if(template.getCell(i, j) != null && template.getCell(i, j).isFilled()) {
+                    filled++;
+                }
+            }
+        }
+
+        return (double) filled / templateSize;
+    }
+    /**
+     * @return 0 for in progress and 1 for done
+     */
+    public boolean isDone() {
+        return getTemplateProgress() == 1;
     }
     /**
      * Creates the panel of cells to show to the user
@@ -108,6 +134,7 @@ public class TemplateView extends Menu {
                         if (selectedColor.equals(correctColor)) {
                             cellPanel.setBackground(correctColor);
                             number.setVisible(false);
+                            cells[x][y].fill();
                         }
                     }
                 });

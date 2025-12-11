@@ -57,15 +57,13 @@ public class TemplateSelectMenuView extends Menu {
                 frame.getContentPane().removeAll();
 
                 // Open TemplateView using the same frame
-                TemplateView templateView = null;
                 try {
-                    templateView = new TemplateView(frame, bigConnection, currentAccount);
+                    TemplateView templateView = new TemplateView(frame, bigConnection, currentAccount);
+                    frame.revalidate();
+                    frame.repaint();
                 } catch (SQLException ex) {
                     throw new RuntimeException(ex);
-                } // if setupUI is public in TemplateView
-
-                frame.revalidate();
-                frame.repaint();
+                }
             }
         });
 
