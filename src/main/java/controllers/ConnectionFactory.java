@@ -11,6 +11,7 @@ import java.util.ArrayList;
 // TODO see if this actually works
 import com.mysql.cj.jdbc.Driver;
 import models.Cell;
+import models.Template;
 import models.TemplateDifficulty;
 
 
@@ -111,7 +112,7 @@ public class ConnectionFactory {
         statement.executeUpdate();
     }
 
-    public static void createTemplate(Connection connection, BufferedImage inputImage) throws SQLException {
+    public static Template createTemplate(Connection connection, BufferedImage inputImage) throws SQLException {
         ResultSet ids = connection.prepareStatement(
                 "SELECT id " +
                         "FROM template " +
@@ -182,5 +183,27 @@ public class ConnectionFactory {
                 addCell.executeUpdate();
             }
         }
+
+        // I miss Rust
+        /*
+         * let templateDifficulty = match difficulty {
+         *     1 => TemplateDifficulty.EASY,
+         *     2 => TemplateDifficulty.MEDIUM,
+         *     3 => TemplateDifficulty.HARD,
+         * }
+         * god isn't that syntax so much nicer
+         */
+        TemplateDifficulty templateDifficulty;
+        switch (difficulty) {
+            case 1: templateDifficulty = TemplateDifficulty.EASY; break;
+            case 2: templateDifficulty = TemplateDifficulty.MEDIUM; break;
+            case 3: templateDifficulty = TemplateDifficulty.HARD; break;
+            // This default case has to be here to get Java's static code analyzer to allow us to compile our code
+            default: {
+                throw new IllegalStateException("Something very strange has happened and our guarantees haven't held true.");
+            }
+        }
+
+        return new Template(id, templateDifficulty, cells);
     }
 }
