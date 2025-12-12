@@ -1,5 +1,6 @@
 package views;
 
+import com.sun.tools.javac.Main;
 import controllers.UserManagementController;
 import controllers.UserManagementControllerI;
 import models.AccountI;
@@ -22,8 +23,7 @@ public class SignInMenuView extends Menu {
     private Connection connection;
 
     /**
-     * Constructor for SignInMenuView()
-     *
+     * Constructor for the SignInMenuView class
      */
     public SignInMenuView(JFrame frame, Connection connection) throws SQLException {
         super(frame, connection, null);
@@ -77,16 +77,21 @@ public class SignInMenuView extends Menu {
             AccountI account = userController.getAccount(username);
             System.out.println("Signed in as: " + account.getUsername());
             currentAccount = account;
-            // Move to Main Menu
-            frame.getContentPane().removeAll();
-            MainMenuView mainMenu = new MainMenuView(frame, bigConnection, currentAccount);
-            mainMenu.setupUI();
-            frame.revalidate();
-            frame.repaint();
-
+            toMainMenu();
         } catch (SQLException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(frame, "Database error. Try again.", "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    /**
+     * This method directs the user to the Main Menu View
+     */
+    private void toMainMenu(){
+        frame.getContentPane().removeAll();
+        MainMenuView mainMenu = new MainMenuView(frame, bigConnection, currentAccount);
+        mainMenu.display();
+        frame.revalidate();
+        frame.repaint();
     }
 }

@@ -9,6 +9,9 @@ import java.sql.SQLException;
 
 public class TemplateSelectMenuView extends Menu {
 
+    /**
+     * Constructor for the TemplateSelectMenuView class
+     */
     public TemplateSelectMenuView(JFrame frame, Connection connection, AccountI account) {
         super(frame, connection, account);
         setupUI();  // build specific UI for this menu
@@ -20,6 +23,11 @@ public class TemplateSelectMenuView extends Menu {
         title.setBounds(50, 10, 400, 150);
         title.setHorizontalAlignment(JLabel.CENTER);
         frame.add(title);
+
+        JButton backToSelectButton = new JButton("Back");
+        backToSelectButton.setBounds(10, 10, 100, 25);
+        frame.add(backToSelectButton);
+        backToSelectButton.addActionListener(e -> toMainMenu());
 
         // Load image
         ImageIcon original = new ImageIcon("assets/heart.png");
@@ -52,15 +60,8 @@ public class TemplateSelectMenuView extends Menu {
             @Override
             public void mouseReleased(java.awt.event.MouseEvent e) {
                 System.out.println("Heart template clicked!");
-
-                // Clear current frame contents
-                frame.getContentPane().removeAll();
-
-                // Open TemplateView using the same frame
                 try {
-                    TemplateView templateView = new TemplateView(frame, bigConnection, currentAccount);
-                    frame.revalidate();
-                    frame.repaint();
+                    toTemplate();
                 } catch (SQLException ex) {
                     throw new RuntimeException(ex);
                 }
@@ -68,6 +69,28 @@ public class TemplateSelectMenuView extends Menu {
         });
 
         frame.add(heartTemplate);
+        frame.repaint();
+    }
+
+    /**
+     * This method directs the user to the Main Menu View
+     */
+    private void toMainMenu(){
+        frame.getContentPane().removeAll();
+        MainMenuView mainMenuView = new MainMenuView(frame, bigConnection, currentAccount);
+        mainMenuView.display();
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    /**
+     * This method directs the user to the Template View
+     */
+    private void toTemplate() throws SQLException {
+        frame.getContentPane().removeAll();
+        TemplateView template = new TemplateView(frame, bigConnection, currentAccount);
+        template.display();
+        frame.revalidate();
         frame.repaint();
     }
 }

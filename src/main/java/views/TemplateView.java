@@ -12,13 +12,14 @@ import java.util.HashSet;
 
 public class TemplateView extends Menu {
     private Template template;
-    private Color selectedColor = null;
+    private Color selectedColor;
     private JLabel stopwatchLabel;
     private Timer stopwatchTimer;
     private boolean userActive = false;
     private StopwatchController stopwatchController;
+
     /**
-     * This method is a constructor for the TemplateView
+     * Constructor for the TemplateView class
      */
     public TemplateView(JFrame frame, Connection connection, AccountI account) throws SQLException {
         super(frame, connection, account);
@@ -88,7 +89,7 @@ public class TemplateView extends Menu {
             }
             if (choice == 1) {
                 frame.getContentPane().removeAll();
-                LeaderBoardView leaderBoard = new LeaderBoardView(frame, bigConnection, currentAccount);
+                LeaderBoardView leaderBoard = new LeaderBoardView(frame, bigConnection, currentAccount, SourceView.TEMPLATE_MENU);
                 leaderBoard.display();
                 frame.revalidate();
                 frame.repaint();
@@ -223,11 +224,6 @@ public class TemplateView extends Menu {
         settingsButton.setBounds(390, 10, 100, 25);
         settingsButton.addActionListener(e -> toSettings());
         frame.add(settingsButton);
-        //navigation to leaderboard
-        JButton leaderBoardButton = new JButton("LeaderBoard");
-        leaderBoardButton.setBounds(10, 45, 100, 25);
-        leaderBoardButton.addActionListener(e -> toLB());
-        frame.add(leaderBoardButton);
     }
 
     /**
@@ -247,19 +243,8 @@ public class TemplateView extends Menu {
      */
     private void toSettings(){
         frame.getContentPane().removeAll();
-        SettingsView settingsView = new SettingsView(frame, bigConnection, currentAccount);
+        SettingsView settingsView = new SettingsView(frame, bigConnection, currentAccount, SourceView.TEMPLATE_MENU);
         settingsView.display();
-        frame.revalidate();
-        frame.repaint();
-    }
-
-    /**
-     * This method directs the user to the leaderboard view
-     */
-    private void toLB(){
-        frame.getContentPane().removeAll();
-        LeaderBoardView lb = new LeaderBoardView(frame, bigConnection, currentAccount);
-        lb.display();
         frame.revalidate();
         frame.repaint();
     }

@@ -2,22 +2,24 @@ package views;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Set;
 
-import controllers.*;
 import models.*;
 
 public class LeaderBoardView extends Menu {
     String[] highscores;
+    private final SourceView source;
+
     //LeaderboardControllerI lbcontroller;
     /**
      * This method is a constructor for the LeaderBoard view
      */
-    public LeaderBoardView(JFrame frame, Connection connection, AccountI account) {
+    public LeaderBoardView(JFrame frame, Connection connection, AccountI account, SourceView source) {
         super(frame, connection, account);
+        this.source = source;
+
         JLabel title = new JLabel("LEADERBOARD");
         Font newFont = new Font("Arial", Font.BOLD, 60);
         title.setFont(newFont);
@@ -45,34 +47,49 @@ public class LeaderBoardView extends Menu {
         JButton settingsButton = new JButton("Settings");
         settingsButton.setBounds(150, 300, 200, 50);
         settingsButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        settingsButton.addActionListener(e -> toSettings());
+        settingsButton.addActionListener(e -> {
+            try {
+                previousMenuView();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         frame.add(settingsButton);
         //navigation to the main menu
         JButton MainMenuButton = new JButton("Main Menu");
         MainMenuButton.setBounds(150, 360, 200, 50);
         MainMenuButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        MainMenuButton.addActionListener(e -> toMain());
+        MainMenuButton.addActionListener(e -> {
+            try {
+                previousMenuView();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         frame.add(MainMenuButton);
     }
 
     /**
-     * This method directs the user to the settings menu
+     * Directs the user back to the Previous View
      */
-    private void toSettings(){
+    private void previousMenuView() throws SQLException {
         frame.getContentPane().removeAll();
-        SettingsView settingsView = new SettingsView(frame, bigConnection, currentAccount);
-        settingsView.display();
-        frame.revalidate();
-        frame.repaint();
-    }
 
-    /**
-     * This method directs the user to the main menu
-     */
-    private void toMain(){
-        frame.getContentPane().removeAll();
-        MainMenuView main = new MainMenuView(frame, bigConnection, currentAccount);
-        main.display();
+        // Main Menu View
+        if (source == SourceView.MAIN_MENU) {
+            MainMenuView main = new MainMenuView(frame, bigConnection, currentAccount);
+            main.display();
+        }
+        // Template Menu View
+        else if (source == SourceView.TEMPLATE_MENU) {
+            TemplateView template = new TemplateView(frame, bigConnection, currentAccount);
+            template.display();
+        }
+        // Leaderboard Menu View
+        else if (source == SourceView.SETTINGS_MENU) {
+            SettingsView settings = new SettingsView(frame, bigConnection, currentAccount, SourceView.LEADERBOARD_MENU);
+            settings.display();
+        }
         frame.revalidate();
         frame.repaint();
     }
