@@ -80,18 +80,10 @@ public class TemplateView extends Menu {
             stopwatchTimer.stop();
             int choice = JOptionPane.showOptionDialog(frame, "Great job! Where would you like to go next?", "DONE", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
             if (choice == 0) {
-                frame.getContentPane().removeAll();
-                TemplateSelectMenuView select = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
-                select.display();
-                frame.revalidate();
-                frame.repaint();
+                backToSelectListener();
             }
             if (choice == 1) {
-                frame.getContentPane().removeAll();
-                LeaderBoardView leaderBoard = new LeaderBoardView(frame, bigConnection, currentAccount);
-                leaderBoard.display();
-                frame.revalidate();
-                frame.repaint();
+                toLB();
             }
         }
     }
