@@ -169,12 +169,49 @@ public class TemplateView extends Menu {
         colorButtons.setBounds(0, 400, 500, 150);
         ButtonGroup colorButtonGroup = new ButtonGroup();
         for(Color c:colors){
-            JRadioButton colorSelector = new JRadioButton(getColorName(c) + " (" + colorToNumber.get(c) + ")");
+            int num = colorToNumber.get(c);
+            JRadioButton colorSelector = new CircleRadioButton(c, num);
+            colorSelector.setOpaque(false);
+            colorSelector.setFocusPainted(false);
+            colorSelector.setPreferredSize(new Dimension(60,60));
             colorButtonGroup.add(colorSelector);
             colorButtons.add(colorSelector);
             colorSelector.addActionListener(e -> selectedColor = c);
         }
         frame.add(colorButtons, BorderLayout.SOUTH);
+    }
+    class CircleRadioButton extends JRadioButton {
+        private final Color color;
+        private final int number;
+        public CircleRadioButton(Color color, int number) {
+            this.color = color;
+            this.number = number;
+            setHorizontalAlignment(SwingConstants.CENTER);
+            setVerticalAlignment(SwingConstants.CENTER);
+        }
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int diameter = Math.min(getWidth(), getHeight()) - 10;
+            int x = (getWidth() - diameter) / 2;
+            int y = (getHeight() - diameter) / 2;
+            g2.setColor(color);
+            g2.fillOval(x, y, diameter, diameter);
+            g2.setColor(isSelected() ? Color.YELLOW : Color.BLACK);
+            g2.setStroke(new BasicStroke(3));
+            g2.drawOval(x, y, diameter, diameter);
+            g2.setColor(Color.WHITE);
+            g2.setFont(new Font("Arial", Font.BOLD, diameter/2));
+            FontMetrics fm = g2.getFontMetrics();
+            String text = String.valueOf(number);
+            int tx = getWidth()/2 - fm.stringWidth(text)/2;
+            int ty = 37;
+            System.out.print(ty);
+            g2.drawString(text, tx, ty);
+            g2.dispose();
+        }
     }
     /**
      * This method takes in a java.awt.Color object and returns a string that
