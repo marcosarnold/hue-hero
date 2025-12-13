@@ -10,6 +10,9 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.HashSet;
 
+/**
+ * This class creates a template view using java swing.
+ */
 public class TemplateView extends Menu {
     private Template template;
     private Color selectedColor;
@@ -56,6 +59,12 @@ public class TemplateView extends Menu {
             }
         });
     }
+
+    /**
+     * This method creates a stopwatch and displays it to the user
+     * @param stopwatchController the controller for the stopwatch
+     *                            so it can be saved to the user's score
+     */
     public void createStopwatch(StopwatchController stopwatchController) {
         this.stopwatchController = stopwatchController;
         stopwatchLabel = new JLabel("00:00", SwingConstants.CENTER);
@@ -73,6 +82,12 @@ public class TemplateView extends Menu {
             }
         });
     };
+
+    /**
+     * This method updates the time shown on the stopwatch to the user, stopping
+     * the time when the template is complete and creating a popup window for the
+     * user to navigate to another menu
+     */
     private void updateStopwatch(){
         String[] options = {"Template Selection", "Leaderboard"};
         int seconds = stopwatchController.getCurrentTime(userActive);
@@ -82,21 +97,19 @@ public class TemplateView extends Menu {
             stopwatchTimer.stop();
             int choice = JOptionPane.showOptionDialog(frame, "Great job! Where would you like to go next?", "DONE", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
             if (choice == 0) {
-                frame.getContentPane().removeAll();
-                TemplateSelectMenuView select = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
-                select.display();
-                frame.revalidate();
-                frame.repaint();
+                backToSelectListener();
             }
             if (choice == 1) {
-                frame.getContentPane().removeAll();
-                LeaderBoardView leaderBoard = new LeaderBoardView(frame, bigConnection, currentAccount, SourceView.TEMPLATE_MENU);
-                leaderBoard.display();
-                frame.revalidate();
-                frame.repaint();
+                toLB();
             }
         }
     }
+
+    /**
+     * This method formats the time for the user to see on the window
+     * @param seconds: the number of seconds that have elapsed
+     * @return a string displaying the elapsed time
+     */
     private String formatTime(int seconds) {
         int mins = seconds / 60;
         int secs = seconds % 60;
@@ -179,7 +192,11 @@ public class TemplateView extends Menu {
         colorButtons.setBounds(0, 400, 500, 150);
         ButtonGroup colorButtonGroup = new ButtonGroup();
         for(Color c:colors){
-            JRadioButton colorSelector = new JRadioButton(getColorName(c) + " (" + colorToNumber.get(c) + ")");
+            int num = colorToNumber.get(c);
+            JRadioButton colorSelector = new CircleRadioButton(c, num);
+            colorSelector.setOpaque(false);
+            colorSelector.setFocusPainted(false);
+            colorSelector.setPreferredSize(new Dimension(60,60));
             colorButtonGroup.add(colorSelector);
             colorButtons.add(colorSelector);
             colorSelector.addActionListener(e -> selectedColor = c);
@@ -187,28 +204,56 @@ public class TemplateView extends Menu {
         frame.add(colorButtons, BorderLayout.SOUTH);
     }
     /**
-     * This method takes in a java.awt.Color object and returns a string that
-     * corresponds to that color
-     * @param c the java.awt.Color object the method takes in
-     * @return a String that describes the color
+     * This class inherits JRadioButton and allows the GUI to display the
+     * radio buttons as circles with the corresponding number and color inside
      */
-    private String getColorName(Color c){
-        if(c.equals(Color.YELLOW)) return "Yellow";
-        if(c.equals(Color.BLUE)) return "Blue";
-        if(c.equals(Color.RED)) return "Red";
-        if(c.equals(Color.GREEN)) return "Green";
-        if(c.equals(Color.BLACK)) return "Black";
-        if(c.equals(Color.MAGENTA)) return "Magenta";
-        if(c.equals(Color.ORANGE)) return "Orange";
-        if(c.equals(Color.PINK)) return "Pink";
-        if(c.equals(Color.CYAN)) return "Cyan";
-        if(c.equals(Color.LIGHT_GRAY)) return "LightGray";
-        if(c.equals(Color.DARK_GRAY)) return "DarkGray";
-        if(c.equals(Color.GRAY)) return "Gray";
-        if(c.equals(Color.WHITE)) return "White";
-        return "Custom (" + c.getRed() + "," + c.getGreen() + "," + c.getBlue() + ")";
-    }
+    class CircleRadioButton extends JRadioButton {
+        private final Color color;
+        private final int number;
 
+        /**
+         * This method is a constructor for the CircleRadioButton
+         * @param color: the color the button will appear corresponding
+         *             to the color that will be selected when the button is clicked
+         * @param number: the number that will be displayed on the button that
+         *              corresponds to the numbers on the cells
+         */
+        public CircleRadioButton(Color color, int number) {
+            this.color = color;
+            this.number = number;
+            setHorizontalAlignment(SwingConstants.CENTER);
+            setVerticalAlignment(SwingConstants.CENTER);
+        }
+
+        /**
+         * This method overrides JRadioButton's paintComponent method to paint the
+         * JRadioButton
+         * @param g the <code>Graphics</code> object to protect
+         */
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int diameter = Math.min(getWidth(), getHeight()) - 10;
+            int x = (getWidth() - diameter) / 2;
+            int y = (getHeight() - diameter) / 2;
+            g2.setColor(color);
+            g2.fillOval(x, y, diameter, diameter);
+            g2.setColor(isSelected() ? Color.YELLOW : Color.BLACK);
+            g2.setStroke(new BasicStroke(3));
+            g2.drawOval(x, y, diameter, diameter);
+            g2.setColor(Color.WHITE);
+            g2.setFont(new Font("Arial", Font.BOLD, diameter/2));
+            FontMetrics fm = g2.getFontMetrics();
+            String text = String.valueOf(number);
+            int tx = getWidth()/2 - fm.stringWidth(text)/2;
+            int ty = 37;
+            System.out.print(ty);
+            g2.drawString(text, tx, ty);
+            g2.dispose();
+        }
+    }
     /**
      * This method creates the changing menu buttons for the Template View,
      * including navigation to the Settings, Leaderboard, and TemplateSelect
@@ -249,5 +294,16 @@ public class TemplateView extends Menu {
         });
 
         frame.add(settingsButton);
+    }
+
+    /**
+     * This method directs the user to the leaderboard view
+     */
+    private void toLB(){
+        frame.getContentPane().removeAll();
+        LeaderBoardView lb = new LeaderBoardView(frame, bigConnection, currentAccount);
+        lb.display();
+        frame.revalidate();
+        frame.repaint();
     }
 }
