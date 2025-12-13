@@ -40,21 +40,34 @@ public class LeaderBoardView extends Menu {
     }
 
     /**
-     * This method creates buttons for the user to navigate between menus
-     */
-    public void createButtons(){
-        //navigation to the main menu
-        JButton MainMenuButton = new JButton("Main Menu");
-        MainMenuButton.setBounds(150, 360, 200, 50);
-        MainMenuButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        MainMenuButton.addActionListener(e -> {
+     * Creates button to next view after Leaderboard
+     * */
+    public void createButtons() {
+        String buttonText;
+        int buttonWidth; // default width
+
+        if (source == SourceView.MAIN_MENU) {
+            buttonText = "Return to Main Menu";
+            buttonWidth = 220;
+        } else if (source == SourceView.TEMPLATE_MENU) {
+            buttonText = "Return to Template Select Menu";
+            buttonWidth = 280; // wider for longer text
+        } else {
+            buttonText = "Return";
+            buttonWidth = 150;
+        }
+
+        JButton returnButton = new JButton(buttonText);
+        returnButton.setBounds(150, 360, buttonWidth, 50);
+        returnButton.setFont(new Font("Arial", Font.PLAIN, 20));
+        returnButton.addActionListener(e -> {
             try {
                 previousMenuView();
             } catch (SQLException ex) {
                 throw new RuntimeException(ex);
             }
         });
-        frame.add(MainMenuButton);
+        frame.add(returnButton);
     }
 
     /**
@@ -70,8 +83,8 @@ public class LeaderBoardView extends Menu {
         }
         // Template Menu View
         else if (source == SourceView.TEMPLATE_MENU) {
-            TemplateView template = new TemplateView(frame, bigConnection, currentAccount);
-            template.display();
+            TemplateSelectMenuView templateSelect = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
+            templateSelect.display();
         }
         frame.revalidate();
         frame.repaint();
