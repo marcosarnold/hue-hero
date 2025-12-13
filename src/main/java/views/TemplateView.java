@@ -10,6 +10,9 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.HashSet;
 
+/**
+ * This class creates a template view using java swing.
+ */
 public class TemplateView extends Menu {
     private Template template;
     private Color selectedColor = null;
@@ -54,6 +57,12 @@ public class TemplateView extends Menu {
             }
         });
     }
+
+    /**
+     * This method creates a stopwatch and displays it to the user
+     * @param stopwatchController the controller for the stopwatch
+     *                            so it can be saved to the user's score
+     */
     public void createStopwatch(StopwatchController stopwatchController) {
         this.stopwatchController = stopwatchController;
         stopwatchLabel = new JLabel("00:00", SwingConstants.CENTER);
@@ -71,6 +80,12 @@ public class TemplateView extends Menu {
             }
         });
     };
+
+    /**
+     * This method updates the time shown on the stopwatch to the user, stopping
+     * the time when the template is complete and creating a popup window for the
+     * user to navigate to another menu
+     */
     private void updateStopwatch(){
         String[] options = {"Template Selection", "Leaderboard"};
         int seconds = stopwatchController.getCurrentTime(userActive);
@@ -87,6 +102,12 @@ public class TemplateView extends Menu {
             }
         }
     }
+
+    /**
+     * This method formats the time for the user to see on the window
+     * @param seconds: the number of seconds that have elapsed
+     * @return a string displaying the elapsed time
+     */
     private String formatTime(int seconds) {
         int mins = seconds / 60;
         int secs = seconds % 60;
@@ -180,15 +201,34 @@ public class TemplateView extends Menu {
         }
         frame.add(colorButtons, BorderLayout.SOUTH);
     }
+
+    /**
+     * This class inherits JRadioButton and allows the GUI to display the
+     * radio buttons as circles with the corresponding number and color inside
+     */
     class CircleRadioButton extends JRadioButton {
         private final Color color;
         private final int number;
+
+        /**
+         * This method is a constructor for the CircleRadioButton
+         * @param color: the color the button will appear corresponding
+         *             to the color that will be selected when the button is clicked
+         * @param number: the number that will be displayed on the button that
+         *              corresponds to the numbers on the cells
+         */
         public CircleRadioButton(Color color, int number) {
             this.color = color;
             this.number = number;
             setHorizontalAlignment(SwingConstants.CENTER);
             setVerticalAlignment(SwingConstants.CENTER);
         }
+
+        /**
+         * This method overrides JRadioButton's paintComponent method to paint the
+         * JRadioButton
+         * @param g the <code>Graphics</code> object to protect
+         */
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
@@ -213,29 +253,6 @@ public class TemplateView extends Menu {
             g2.dispose();
         }
     }
-    /**
-     * This method takes in a java.awt.Color object and returns a string that
-     * corresponds to that color
-     * @param c the java.awt.Color object the method takes in
-     * @return a String that describes the color
-     */
-    private String getColorName(Color c){
-        if(c.equals(Color.YELLOW)) return "Yellow";
-        if(c.equals(Color.BLUE)) return "Blue";
-        if(c.equals(Color.RED)) return "Red";
-        if(c.equals(Color.GREEN)) return "Green";
-        if(c.equals(Color.BLACK)) return "Black";
-        if(c.equals(Color.MAGENTA)) return "Magenta";
-        if(c.equals(Color.ORANGE)) return "Orange";
-        if(c.equals(Color.PINK)) return "Pink";
-        if(c.equals(Color.CYAN)) return "Cyan";
-        if(c.equals(Color.LIGHT_GRAY)) return "LightGray";
-        if(c.equals(Color.DARK_GRAY)) return "DarkGray";
-        if(c.equals(Color.GRAY)) return "Gray";
-        if(c.equals(Color.WHITE)) return "White";
-        return "Custom (" + c.getRed() + "," + c.getGreen() + "," + c.getBlue() + ")";
-    }
-
     /**
      * This method creates the changing menu buttons for the Template View,
      * including navigation to the Settings, Leaderboard, and TemplateSelect
