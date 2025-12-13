@@ -43,18 +43,6 @@ public class LeaderBoardView extends Menu {
      * This method creates buttons for the user to navigate between menus
      */
     public void createButtons(){
-        //navigation to the settings menu
-        JButton settingsButton = new JButton("Settings");
-        settingsButton.setBounds(150, 300, 200, 50);
-        settingsButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        settingsButton.addActionListener(e -> {
-            try {
-                previousMenuView();
-            } catch (SQLException ex) {
-                throw new RuntimeException(ex);
-            }
-        });
-        frame.add(settingsButton);
         //navigation to the main menu
         JButton MainMenuButton = new JButton("Main Menu");
         MainMenuButton.setBounds(150, 360, 200, 50);
@@ -84,11 +72,6 @@ public class LeaderBoardView extends Menu {
         else if (source == SourceView.TEMPLATE_MENU) {
             TemplateView template = new TemplateView(frame, bigConnection, currentAccount);
             template.display();
-        }
-        // Leaderboard Menu View
-        else if (source == SourceView.SETTINGS_MENU) {
-            SettingsView settings = new SettingsView(frame, bigConnection, currentAccount, SourceView.LEADERBOARD_MENU);
-            settings.display();
         }
         frame.revalidate();
         frame.repaint();

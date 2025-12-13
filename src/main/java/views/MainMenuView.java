@@ -4,7 +4,7 @@ import models.Account;
 import models.AccountI;
 
 import javax.swing.*;
-import java.awt.Font;
+import java.awt.*;
 import java.sql.Connection;
 import java.sql.SQLException;
 
@@ -31,17 +31,13 @@ public class MainMenuView extends Menu {
         frame.add(templateSelectButton);
         templateSelectButton.addActionListener(e -> toTemplateSelect());
 
-        JButton settingsButton = new JButton("Settings");
-        settingsButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        settingsButton.setBounds(150, 270, 200, 50);
-        frame.add(settingsButton);
-        settingsButton.addActionListener(e -> toSettings());
-
         JButton leaderboardButton = new JButton("Leaderboard");
         leaderboardButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        leaderboardButton.setBounds(150, 340, 200, 50);
+        leaderboardButton.setBounds(150, 270, 200, 50);
         frame.add(leaderboardButton);
         leaderboardButton.addActionListener(e -> toLeaderboard());
+
+        addSettingsButton();
     }
 
     /**
@@ -56,17 +52,6 @@ public class MainMenuView extends Menu {
     }
 
     /**
-     * This method directs the user to the Settings Menu
-     */
-    private void toSettings(){
-        frame.getContentPane().removeAll();
-        SettingsView settings = new SettingsView(frame, bigConnection, currentAccount, SourceView.MAIN_MENU);
-        settings.display();
-        frame.revalidate();
-        frame.repaint();
-    }
-
-    /**
      * This method directs the user to the Leaderboard View
      */
     private void toLeaderboard(){
@@ -75,6 +60,23 @@ public class MainMenuView extends Menu {
         leaderboard.display();
         frame.revalidate();
         frame.repaint();
+    }
+
+    /**
+     * Adds a small settings button to the top right corner
+     */
+    private void addSettingsButton() {
+        JButton settingsButton = new JButton("⚙");
+        settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
+        settingsButton.setBounds(440, 10, 40, 40);
+        settingsButton.setFocusPainted(false);
+
+        settingsButton.addActionListener(e -> {
+            SettingsDialog dialog = new SettingsDialog(frame);
+            dialog.setVisible(true);
+        });
+
+        frame.add(settingsButton);
     }
 }
 

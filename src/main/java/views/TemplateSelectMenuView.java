@@ -29,6 +29,9 @@ public class TemplateSelectMenuView extends Menu {
         frame.add(backToSelectButton);
         backToSelectButton.addActionListener(e -> toMainMenu());
 
+        addSettingsButton();
+
+
         // Load image
         ImageIcon original = new ImageIcon("assets/heart.png");
 
@@ -92,5 +95,22 @@ public class TemplateSelectMenuView extends Menu {
         template.display();
         frame.revalidate();
         frame.repaint();
+    }
+
+    /**
+     * Adds a small settings button to the top right corner
+     */
+    private void addSettingsButton() {
+        JButton settingsButton = new JButton("⚙");
+        settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
+        settingsButton.setBounds(440, 10, 40, 40);
+        settingsButton.setFocusPainted(false);
+
+        settingsButton.addActionListener(e -> {
+            SettingsDialog dialog = new SettingsDialog(frame);
+            dialog.setVisible(true);
+        });
+
+        frame.add(settingsButton);
     }
 }

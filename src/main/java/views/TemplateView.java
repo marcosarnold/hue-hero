@@ -39,6 +39,7 @@ public class TemplateView extends Menu {
         };
         template = new Template(1, TemplateDifficulty.EASY, cells);
         createButtons();
+        addSettingsButton();
         JPanel panel = new JPanel();
         createStopwatch(new StopwatchController(bigConnection, account, template));
         panel.setLayout(new GridLayout(cells.length, cells[0].length));
@@ -219,11 +220,6 @@ public class TemplateView extends Menu {
         backToSelectButton.setBounds(10, 10, 100, 25);
         backToSelectButton.addActionListener(e -> backToSelectListener());
         frame.add(backToSelectButton);
-        //navigation to settings menu
-        JButton settingsButton = new JButton("Settings");
-        settingsButton.setBounds(390, 10, 100, 25);
-        settingsButton.addActionListener(e -> toSettings());
-        frame.add(settingsButton);
     }
 
     /**
@@ -239,13 +235,19 @@ public class TemplateView extends Menu {
     }
 
     /**
-     * This method directs the user to the settings menu
+     * Adds a small settings button to the top right corner
      */
-    private void toSettings(){
-        frame.getContentPane().removeAll();
-        SettingsView settingsView = new SettingsView(frame, bigConnection, currentAccount, SourceView.TEMPLATE_MENU);
-        settingsView.display();
-        frame.revalidate();
-        frame.repaint();
+    private void addSettingsButton() {
+        JButton settingsButton = new JButton("⚙");
+        settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
+        settingsButton.setBounds(440, 10, 40, 40);
+        settingsButton.setFocusPainted(false);
+
+        settingsButton.addActionListener(e -> {
+            SettingsDialog dialog = new SettingsDialog(frame);
+            dialog.setVisible(true);
+        });
+
+        frame.add(settingsButton);
     }
 }
