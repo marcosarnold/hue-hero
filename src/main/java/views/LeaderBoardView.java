@@ -51,14 +51,15 @@ public class LeaderBoardView extends Menu {
             buttonWidth = 220;
         } else if (source == SourceView.TEMPLATE_MENU) {
             buttonText = "Return to Template Select Menu";
-            buttonWidth = 280; // wider for longer text
+            buttonWidth = 320; // wider for longer text
         } else {
             buttonText = "Return";
             buttonWidth = 150;
         }
 
         JButton returnButton = new JButton(buttonText);
-        returnButton.setBounds(150, 360, buttonWidth, 50);
+        int x = (frame.getWidth() - buttonWidth) / 2;
+        returnButton.setBounds(x, 360, buttonWidth, 50);
         returnButton.setFont(new Font("Arial", Font.PLAIN, 20));
         returnButton.addActionListener(e -> {
             try {
