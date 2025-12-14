@@ -26,5 +26,5 @@ public interface TemplateI {
     /**
      * @return the template id for a template
      */
-    int getTemplateID();
+    String getName();
 }

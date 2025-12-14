@@ -20,12 +20,12 @@ public class LeaderboardController implements LeaderboardControllerI {
         getTemplateProgresses = connection.prepareStatement(
                 "SELECT username,height,width,inprogress,stopwatch " +
                         "FROM usertemplate JOIN template " +
-                        "ON tid = id;"
+                        "ON tname = name;"
         );
         getNumUsersWithProgress = connection.prepareStatement(
                 "SELECT COUNT(DISTINCT username) " +
                         "FROM usertemplate JOIN template " +
-                        "ON id = tid AND inprogress = 1;"
+                        "ON name = tname AND inprogress = 1;"
         );
     }
 

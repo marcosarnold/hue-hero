@@ -13,12 +13,16 @@ public class Main {
         try {
             Connection connection = controllers.ConnectionFactory.getConnection();
 
-            if (args.length == 2 && args[0].equals("--add-template")) {
+            if (args.length == 4 && args[0].equals("--add-template") && args[2].equals("--name")) {
                 File imageFile = new File(args[1]);
                 BufferedImage image = ImageIO.read(imageFile);
 
-                ConnectionFactory.createTemplate(connection, image);
+                ConnectionFactory.createTemplate(connection, image, args[3]);
                 return;
+            } else if (args[0].equals("--add-template")) {
+                System.err.println(
+                        "To add a template to the db, pass --add-template <path to template image> --name <name>");
+                System.exit(1);
             }
 
             SignInMenuView signInMenu = new SignInMenuView(connection);

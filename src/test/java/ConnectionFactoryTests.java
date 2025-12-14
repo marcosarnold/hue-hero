@@ -98,20 +98,11 @@ public class ConnectionFactoryTests {
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "account");
             }
 
-            statement = connection.prepareStatement("DESCRIBE availablecolors;");
-            columns = statement.executeQuery();
-            {
-                String[] expectedFields = {"tid", "colorr", "colorg", "colorb"};
-                String[] expectedTypes = {"int", "int", "int", "int"};
-                String[] expectedKeys = {"", "", "", ""};
-                checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "availablecolors");
-            }
-
             statement = connection.prepareStatement("DESCRIBE cell;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"tid", "colorr", "colorg", "colorb", "number", "x", "y"};
-                String[] expectedTypes = {"int", "int", "int", "int", "int", "int", "int"};
+                String[] expectedFields = {"tname", "colorr", "colorg", "colorb", "number", "x", "y"};
+                String[] expectedTypes = {"varchar(32)", "int", "int", "int", "int", "int", "int"};
                 String[] expectedKeys = {"", "", "", "", "", "PRI", "PRI"};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "cell");
             }
@@ -128,8 +119,8 @@ public class ConnectionFactoryTests {
             statement = connection.prepareStatement("DESCRIBE template;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"id", "height", "width"};
-                String[] expectedTypes = {"int", "int", "int"};
+                String[] expectedFields = {"name", "height", "width"};
+                String[] expectedTypes = {"varchar(32)", "int", "int"};
                 String[] expectedKeys = {"PRI", "", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "template");
             }
@@ -137,8 +128,8 @@ public class ConnectionFactoryTests {
             statement = connection.prepareStatement("DESCRIBE usertemplate;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"username", "tid", "inprogress", "stopwatch"};
-                String[] expectedTypes = {"varchar(32)", "int", "tinyint(1)", "int"};
+                String[] expectedFields = {"username", "tname", "inprogress", "stopwatch"};
+                String[] expectedTypes = {"varchar(32)", "varchar(32)", "tinyint(1)", "int"};
                 String[] expectedKeys = {"", "", "", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "usertemplate");
             }
@@ -146,8 +137,8 @@ public class ConnectionFactoryTests {
             statement = connection.prepareStatement("DESCRIBE usertemplatecell;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"x", "y", "username", "tid", "isfilled"};
-                String[] expectedTypes = {"int", "int", "varchar(32)", "int", "tinyint(1)"};
+                String[] expectedFields = {"x", "y", "username", "tname", "isfilled"};
+                String[] expectedTypes = {"int", "int", "varchar(32)", "varchar(32)", "tinyint(1)"};
                 String[] expectedKeys = {"", "", "", "", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "usertemplatecell");
             }
@@ -162,15 +153,15 @@ public class ConnectionFactoryTests {
         Assertions.assertEquals(expectedHeight, template.getHeight());
 
         Assertions.assertEquals(new Color(255, 255, 255),
-                template.getCell(expectedWidth, expectedHeight).getColor());
+                template.getCell(expectedWidth - 1, expectedHeight - 1).getColor());
         Assertions.assertEquals(new Color(255, 255, 255),
                 template.getCell(0, 0).getColor());
         Assertions.assertEquals(new Color(214, 44, 44),
                 template.getCell(1, 1).getColor());
         Assertions.assertEquals(new Color(255, 255, 255),
-                template.getCell(0, expectedHeight).getColor());
+                template.getCell(0, expectedHeight - 1).getColor());
         Assertions.assertEquals(new Color(255, 255, 255),
-                template.getCell(expectedWidth, 0).getColor());
+                template.getCell(expectedWidth - 1, 0).getColor());
     }
 
     private void checkCell(Color color, int x, int y, PreparedStatement getCell) throws SQLException {
@@ -189,18 +180,18 @@ public class ConnectionFactoryTests {
         PreparedStatement getCell = connection.prepareStatement(
                 "SELECT colorr,colorg,colorb,number " +
                         "FROM cell " +
-                        "WHERE tid = ? " +
+                        "WHERE tname = ? " +
                         "AND x = ? " +
                         "AND y = ?;"
         );
-        getCell.setInt(1, template.getTemplateID());
+        getCell.setString(1, template.getName());
 
         PreparedStatement getTemplate = connection.prepareStatement(
                 "SELECT height,width " +
                         "FROM template " +
-                        "WHERE id = ?"
+                        "WHERE name = ?"
         );
-        getTemplate.setInt(1, template.getTemplateID());
+        getTemplate.setString(1, template.getName());
 
         ResultSet templateResult = getTemplate.executeQuery();
         templateResult.next();
@@ -209,8 +200,8 @@ public class ConnectionFactoryTests {
 
         checkCell(
                 new Color(255, 255, 255),
-                expectedWidth,
-                expectedHeight,
+                expectedWidth - 1,
+                expectedHeight - 1,
                 getCell
         );
 
@@ -231,13 +222,13 @@ public class ConnectionFactoryTests {
         checkCell(
                 new Color(255, 255, 255),
                 0,
-                expectedHeight,
+                expectedHeight - 1,
                 getCell
         );
 
         checkCell(
                 new Color(255, 255, 255),
-                expectedWidth,
+                expectedWidth - 1,
                 0,
                 getCell
         );
@@ -254,7 +245,7 @@ public class ConnectionFactoryTests {
                 .getResourceAsStream("test_heart.png");
         BufferedImage image = ImageIO.read(imageStream);
 
-        TemplateI template = ConnectionFactory.createTemplate(connection, image);
+        TemplateI template = ConnectionFactory.createTemplate(connection, image, "Test Heart");
 
         checkTemplateObject(template, image.getWidth(), image.getHeight());
         checkTemplateTable(template, image.getWidth(), image.getHeight());

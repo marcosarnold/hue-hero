@@ -30,7 +30,7 @@ public class TemplateView extends Menu {
                 {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
                 {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
         };
-        template = new Template(1, TemplateDifficulty.EASY, cells);
+        template = new Template("Heart", TemplateDifficulty.EASY, cells);
         createButtons();
         JPanel panel = new JPanel();
         panel.setLayout(new GridLayout(cells.length, cells[0].length));

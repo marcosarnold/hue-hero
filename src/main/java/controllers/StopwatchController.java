@@ -21,10 +21,10 @@ public class StopwatchController implements StopwatchControllerI {
         this.setStopwatch = connection.prepareStatement(
                 "UPDATE usertemplate " +
                         "SET stopwatch = ? " +
-                        "WHERE tid = ? " +
+                        "WHERE tname = ? " +
                         "AND username = ?;"
         );
-        setStopwatch.setInt(2, template.getTemplateID());
+        setStopwatch.setString(2, template.getName());
         setStopwatch.setString(3, account.getUsername());
     }
 
