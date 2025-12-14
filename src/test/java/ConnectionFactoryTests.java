@@ -1,6 +1,7 @@
 import controllers.ConnectionFactory;
 import io.github.cdimascio.dotenv.Dotenv;
 import models.Template;
+import models.TemplateI;
 import org.junit.jupiter.api.*;
 
 import javax.imageio.ImageIO;
@@ -156,7 +157,7 @@ public class ConnectionFactoryTests {
         }
     }
 
-    private void checkTemplateObject(Template template, int expectedWidth, int expectedHeight) {
+    private void checkTemplateObject(TemplateI template, int expectedWidth, int expectedHeight) {
         Assertions.assertEquals(expectedWidth, template.getWidth());
         Assertions.assertEquals(expectedHeight, template.getHeight());
 
@@ -184,7 +185,7 @@ public class ConnectionFactoryTests {
         Assertions.assertEquals(color.getBlue(), cell.getInt("colorb"));
     }
 
-    private void checkTemplateTable(Template template, int expectedWidth, int expectedHeight) throws SQLException {
+    private void checkTemplateTable(TemplateI template, int expectedWidth, int expectedHeight) throws SQLException {
         PreparedStatement getCell = connection.prepareStatement(
                 "SELECT colorr,colorg,colorb,number " +
                         "FROM cell " +
@@ -253,9 +254,10 @@ public class ConnectionFactoryTests {
                 .getResourceAsStream("test_heart.png");
         BufferedImage image = ImageIO.read(imageStream);
 
-        Template template = ConnectionFactory.createTemplate(connection, image);
+        TemplateI template = ConnectionFactory.createTemplate(connection, image);
 
         checkTemplateObject(template, image.getWidth(), image.getHeight());
+        checkTemplateTable(template, image.getWidth(), image.getHeight());
     }
 
     // quick-and-dirty dummy test to figure out the pixel color values of the test image

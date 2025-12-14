@@ -4,15 +4,11 @@ import io.github.cdimascio.dotenv.Dotenv;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.sql.*;
 import java.util.ArrayList;
 
 // TODO see if this actually works
-import com.mysql.cj.jdbc.Driver;
-import models.Cell;
-import models.Template;
-import models.TemplateDifficulty;
+import models.*;
 
 
 public class ConnectionFactory {
@@ -112,23 +108,23 @@ public class ConnectionFactory {
         statement.executeUpdate();
     }
 
-    public static Template createTemplate(Connection connection, BufferedImage inputImage) throws SQLException {
-        ResultSet ids = connection.prepareStatement(
-                "SELECT id " +
-                        "FROM template " +
-                        "ORDER BY id;"
-        ).executeQuery();
+    private static class GetCellsReturn {
+        public final Cell[][] cells;
+        public final ArrayList<Color> colors;
 
-        ids.last();
-        int id = ids.getInt("id") + 1;
+        public GetCellsReturn(Cell[][] cells, ArrayList<Color> colors) {
+            this.cells = cells;
+            this.colors = colors;
+        }
+    }
 
-        // TODO consider spinning this chunk and the following nested for loops into a separate function
+    private static GetCellsReturn getCells(BufferedImage image) {
         ArrayList<Color> colors = new ArrayList<>();
-        Cell[][] cells = new Cell[inputImage.getWidth()][inputImage.getHeight()];
+        Cell[][] cells = new Cell[image.getWidth()][image.getHeight()];
 
-        for (int x = 0; x < inputImage.getWidth(); x++) {
-            for (int y = 0; y < inputImage.getHeight(); y++) {
-                int pixelRGB = inputImage.getRGB(x, y);
+        for (int x = 0; x < image.getWidth(); x++) {
+            for (int y = 0; y < image.getHeight(); y++) {
+                int pixelRGB = image.getRGB(x, y);
                 int r = (pixelRGB >> 16) & 0xff;
                 int g = (pixelRGB >> 8) & 0xff;
                 int b = pixelRGB & 0xff;
@@ -143,25 +139,58 @@ public class ConnectionFactory {
             }
         }
 
-        int totalCells = inputImage.getWidth() * inputImage.getHeight();
+        return new GetCellsReturn(cells, colors);
+    }
 
-        int difficulty;
+    private static TemplateDifficulty getDifficulty(int totalCells) {
+        TemplateDifficulty difficulty;
         if (totalCells <= 100) {
-            difficulty = 1;
+            difficulty = TemplateDifficulty.EASY;
         } else if (totalCells <= 225) {
-            difficulty = 2;
+            difficulty = TemplateDifficulty.MEDIUM;
         } else {
-            difficulty = 3;
+            difficulty = TemplateDifficulty.HARD;
         }
 
+        return difficulty;
+    }
+
+    public static TemplateI createTemplate(Connection connection, BufferedImage inputImage) throws SQLException {
+        ResultSet ids = connection.prepareStatement(
+                "SELECT id " +
+                        "FROM template " +
+                        "ORDER BY id;"
+        ).executeQuery();
+
+        // instanceOf(ResultSet).last() requires that the ResultSet not be ResultSet.TYPE_FORWARD_ONLY for some reason
+        while (ids.next()) {
+            continue;
+        }
+        int id = ids.getInt("id") + 1;
+
+        GetCellsReturn getCellsReturn = getCells(inputImage);
+        Cell[][] cells = getCellsReturn.cells;
+        ArrayList<Color> colors = getCellsReturn.colors;
+
+        int totalCells = inputImage.getWidth() * inputImage.getHeight();
+        TemplateDifficulty difficulty = getDifficulty(totalCells);
+
+        TemplateI template = new Template(id, difficulty, cells);
+
+        addTemplateToDatabase(connection, template);
+
+        return template;
+    }
+
+    public static void addTemplateToDatabase(Connection connection, TemplateI template) throws SQLException {
         PreparedStatement addTemplate = connection.prepareStatement(
                 "INSERT INTO template(id, width, height, difficulty) " +
                         "VALUES(?, ?, ?, ?);"
         );
-        addTemplate.setInt(1, id);
-        addTemplate.setInt(2, inputImage.getWidth());
-        addTemplate.setInt(3, inputImage.getHeight());
-        addTemplate.setInt(4, difficulty);
+        addTemplate.setInt(1, template.getTemplateID());
+        addTemplate.setInt(2, template.getHeight());
+        addTemplate.setInt(3, template.getWidth());
+        addTemplate.setInt(4, template.getDifficulty().getDBValue());
         addTemplate.executeUpdate();
 
         PreparedStatement addCell = connection.prepareStatement(
@@ -169,10 +198,10 @@ public class ConnectionFactory {
                         "VALUES(?, ?, ?, ?, ?, ?, ?)"
         );
 
-        for (int x = 0; x < inputImage.getWidth(); x++) {
-            for (int y = 0; y < inputImage.getHeight(); y++) {
-                Cell cell = cells[x][y];
-                addCell.setInt(1, id);
+        for (int x = 0; x < template.getWidth(); x++) {
+            for (int y = 0; y < template.getHeight(); y++) {
+                CellI cell = template.getCell(x, y);
+                addCell.setInt(1, template.getTemplateID());
                 addCell.setInt(2, cell.getColor().getRed());
                 addCell.setInt(3, cell.getColor().getGreen());
                 addCell.setInt(4, cell.getColor().getBlue());
@@ -183,27 +212,5 @@ public class ConnectionFactory {
                 addCell.executeUpdate();
             }
         }
-
-        // I miss Rust
-        /*
-         * let templateDifficulty = match difficulty {
-         *     1 => TemplateDifficulty.EASY,
-         *     2 => TemplateDifficulty.MEDIUM,
-         *     3 => TemplateDifficulty.HARD,
-         * }
-         * god isn't that syntax so much nicer
-         */
-        TemplateDifficulty templateDifficulty;
-        switch (difficulty) {
-            case 1: templateDifficulty = TemplateDifficulty.EASY; break;
-            case 2: templateDifficulty = TemplateDifficulty.MEDIUM; break;
-            case 3: templateDifficulty = TemplateDifficulty.HARD; break;
-            // This default case has to be here to get Java's static code analyzer to allow us to compile our code
-            default: {
-                throw new IllegalStateException("Something very strange has happened and our guarantees haven't held true.");
-            }
-        }
-
-        return new Template(id, templateDifficulty, cells);
     }
 }
