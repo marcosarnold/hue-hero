@@ -5,6 +5,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import javax.swing.*;
 import java.sql.Connection;
 
 public class Main {
@@ -25,7 +26,8 @@ public class Main {
                 System.exit(1);
             }
 
-            SignInMenuView signInMenu = new SignInMenuView(connection);
+            JFrame frame = new JFrame();
+            SignInMenuView signInMenu = new SignInMenuView(frame, connection);
             signInMenu.display();
         } catch (Exception e) {
             e.printStackTrace();

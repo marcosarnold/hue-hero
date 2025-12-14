@@ -2,21 +2,24 @@ package views;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Set;
 
-import controllers.*;
 import models.*;
 
 public class LeaderBoardView extends Menu {
     String[] highscores;
+    private final SourceView source;
+
     //LeaderboardControllerI lbcontroller;
     /**
      * This method is a constructor for the LeaderBoard view
      */
-    public LeaderBoardView(JFrame existingFrame){
-        this.frame = existingFrame;
+    public LeaderBoardView(JFrame frame, Connection connection, AccountI account, SourceView source) {
+        super(frame, connection, account);
+        this.source = source;
+
         JLabel title = new JLabel("LEADERBOARD");
         Font newFont = new Font("Arial", Font.BOLD, 60);
         title.setFont(newFont);
@@ -37,41 +40,53 @@ public class LeaderBoardView extends Menu {
     }
 
     /**
-     * This method creates buttons for the user to navigate between menus
-     */
-    public void createButtons(){
-        //navigation to the settings menu
-        JButton settingsButton = new JButton("Settings");
-        settingsButton.setBounds(150, 300, 200, 50);
-        settingsButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        settingsButton.addActionListener(e -> toSettings());
-        frame.add(settingsButton);
-        //navigation to the main menu
-        JButton MainMenuButton = new JButton("Main Menu");
-        MainMenuButton.setBounds(150, 360, 200, 50);
-        MainMenuButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        MainMenuButton.addActionListener(e -> toMain());
-        frame.add(MainMenuButton);
+     * Creates button to next view after Leaderboard
+     * */
+    public void createButtons() {
+        String buttonText;
+        int buttonWidth; // default width
+
+        if (source == SourceView.MAIN_MENU) {
+            buttonText = "Return to Main Menu";
+            buttonWidth = 220;
+        } else if (source == SourceView.TEMPLATE_MENU) {
+            buttonText = "Return to Template Select Menu";
+            buttonWidth = 320; // wider for longer text
+        } else {
+            buttonText = "Return";
+            buttonWidth = 150;
+        }
+
+        JButton returnButton = new JButton(buttonText);
+        int x = (frame.getWidth() - buttonWidth) / 2;
+        returnButton.setBounds(x, 360, buttonWidth, 50);
+        returnButton.setFont(new Font("Arial", Font.PLAIN, 20));
+        returnButton.addActionListener(e -> {
+            try {
+                previousMenuView();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
+        frame.add(returnButton);
     }
 
     /**
-     * This method directs the user to the settings menu
+     * Directs the user back to the Previous View
      */
-    private void toSettings(){
+    private void previousMenuView() throws SQLException {
         frame.getContentPane().removeAll();
-        SettingsView settingsView = new SettingsView(frame);
-        settingsView.display();
-        frame.revalidate();
-        frame.repaint();
-    }
 
-    /**
-     * This method directs the user to the main menu
-     */
-    private void toMain(){
-        frame.getContentPane().removeAll();
-        MainMenuView main = new MainMenuView(frame);
-        main.display();
+        // Main Menu View
+        if (source == SourceView.MAIN_MENU) {
+            MainMenuView main = new MainMenuView(frame, bigConnection, currentAccount);
+            main.display();
+        }
+        // Template Menu View
+        else if (source == SourceView.TEMPLATE_MENU) {
+            TemplateSelectMenuView templateSelect = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
+            templateSelect.display();
+        }
         frame.revalidate();
         frame.repaint();
     }

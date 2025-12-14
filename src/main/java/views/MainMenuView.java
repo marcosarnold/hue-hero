@@ -1,13 +1,20 @@
 package views;
 
+import models.Account;
+import models.AccountI;
+
 import javax.swing.*;
-import java.awt.Font;
+import java.awt.*;
+import java.sql.Connection;
 import java.sql.SQLException;
 
 public class MainMenuView extends Menu {
 
-    public MainMenuView(JFrame existingFrame) {
-        this.frame = existingFrame;
+    /**
+     * Constructor for the MainMenuView class
+     */
+    public MainMenuView(JFrame frame, Connection connection, AccountI account) {
+        super(frame, connection, account);
         setupUI();
     }
 
@@ -22,40 +29,54 @@ public class MainMenuView extends Menu {
         templateSelectButton.setFont(new Font("Arial", Font.PLAIN, 20));
         templateSelectButton.setBounds(150, 200, 200, 50);
         frame.add(templateSelectButton);
-
-        templateSelectButton.addActionListener(e -> {
-            frame.getContentPane().removeAll();
-            TemplateSelectMenuView templateMenu = new TemplateSelectMenuView(frame);
-            templateMenu.display();
-            frame.revalidate();
-            frame.repaint();
-        });
-
-        JButton settingsButton = new JButton("Settings");
-        settingsButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        settingsButton.setBounds(150, 270, 200, 50);
-        frame.add(settingsButton);
-
-        settingsButton.addActionListener(e -> {
-            frame.getContentPane().removeAll();
-            SettingsView settingsMenu = new SettingsView(frame);
-            settingsMenu.display();
-            frame.revalidate();
-            frame.repaint();
-        });
+        templateSelectButton.addActionListener(e -> toTemplateSelect());
 
         JButton leaderboardButton = new JButton("Leaderboard");
         leaderboardButton.setFont(new Font("Arial", Font.PLAIN, 20));
-        leaderboardButton.setBounds(150, 340, 200, 50);
+        leaderboardButton.setBounds(150, 270, 200, 50);
         frame.add(leaderboardButton);
+        leaderboardButton.addActionListener(e -> toLeaderboard());
 
-        leaderboardButton.addActionListener(e -> {
-            frame.getContentPane().removeAll();
-            LeaderBoardView lb = new LeaderBoardView(frame);
-            lb.display();
-            frame.revalidate();
-            frame.repaint();
+        addSettingsButton();
+    }
+
+    /**
+     * This method directs the user to the Template Select Menu
+     */
+    private void toTemplateSelect(){
+        frame.getContentPane().removeAll();
+        TemplateSelectMenuView templateSelect = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
+        templateSelect.display();
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    /**
+     * This method directs the user to the Leaderboard View
+     */
+    private void toLeaderboard(){
+        frame.getContentPane().removeAll();
+        LeaderBoardView leaderboard = new LeaderBoardView(frame, bigConnection, currentAccount, SourceView.MAIN_MENU);
+        leaderboard.display();
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    /**
+     * Adds a small settings button to the top right corner
+     */
+    private void addSettingsButton() {
+        JButton settingsButton = new JButton("⚙");
+        settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
+        settingsButton.setBounds(440, 10, 40, 40);
+        settingsButton.setFocusPainted(false);
+
+        settingsButton.addActionListener(e -> {
+            SettingsDialog dialog = new SettingsDialog(frame);
+            dialog.setVisible(true);
         });
+
+        frame.add(settingsButton);
     }
 }
 
