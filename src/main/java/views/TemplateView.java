@@ -189,7 +189,8 @@ public class TemplateView extends Menu {
             }
         }
         JPanel colorButtons = new JPanel(new FlowLayout());
-        colorButtons.setBounds(0, 400, 500, 150);
+        colorButtons.setBounds(0, 390, 500, 150);
+        colorButtons.setBackground(new Color(181, 223, 202));
         ButtonGroup colorButtonGroup = new ButtonGroup();
         for(Color c:colors){
             int num = colorToNumber.get(c);
@@ -301,7 +302,7 @@ public class TemplateView extends Menu {
      */
     private void toLB(){
         frame.getContentPane().removeAll();
-        LeaderBoardView lb = new LeaderBoardView(frame, bigConnection, currentAccount);
+        LeaderBoardView lb = new LeaderBoardView(frame, bigConnection, currentAccount, SourceView.TEMPLATE_MENU);
         lb.display();
         frame.revalidate();
         frame.repaint();
