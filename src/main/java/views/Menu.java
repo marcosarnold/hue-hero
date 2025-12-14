@@ -1,10 +1,20 @@
 package views;
 
+import models.AccountI;
+
 import javax.swing.*;
 import java.awt.*;
+import java.sql.Connection;
 
 public abstract class Menu {
-    JFrame frame = new JFrame();
+    AccountI currentAccount;
+    Connection bigConnection;
+    JFrame frame;
+    public Menu(JFrame frame, Connection connection, AccountI account) {
+        this.frame = frame;
+        this.bigConnection = connection;
+        this.currentAccount = account;
+    }
     /**
      * This method displays the window using Java Swing
      */
