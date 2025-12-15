@@ -22,7 +22,7 @@ public class SettingsDialog extends JDialog {
 
         JCheckBox competitiveSwitch = new JCheckBox("Competitive Mode");
         competitiveSwitch.setBounds(50, 70, 200, 30);
-        competitiveSwitch.setSelected(prefs.getBoolean("competiveMode", false));
+        competitiveSwitch.setSelected(prefs.getBoolean("competitiveMode", false));
         add(competitiveSwitch);
 
         JCheckBox musicSwitch = new JCheckBox("Music Mode");
@@ -38,7 +38,7 @@ public class SettingsDialog extends JDialog {
         add(closeButton);
     }
     private void saveSettings(JCheckBox competitive, JCheckBox music) {
-        prefs.putBoolean("competiveMode", competitive.isSelected());
+        prefs.putBoolean("competitiveMode", competitive.isSelected());
         prefs.putBoolean("musicMode", music.isSelected());
     }
 }

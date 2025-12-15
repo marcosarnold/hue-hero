@@ -2,6 +2,7 @@ package views;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
+import java.util.prefs.Preferences;
 
 import javax.swing.*;
 import java.awt.*;
@@ -44,7 +45,12 @@ public class TemplateView extends Menu {
         createButtons();
         addSettingsButton();
         JPanel panel = new JPanel();
-        createStopwatch(new StopwatchController(bigConnection, account, template));
+        Preferences prefs = Preferences.userRoot().node(SettingsDialog.class.getName() + account.getUsername());
+        boolean competitiveMode = prefs.getBoolean("competitiveMode", false);
+        if (competitiveMode) {
+            createStopwatch(new StopwatchController(bigConnection, account, template));
+
+        }
         panel.setLayout(new GridLayout(cells.length, cells[0].length));
         panel.setBounds(100, 75, 300, 300);
         HashSet<Color> colors = new HashSet<>();
@@ -55,7 +61,13 @@ public class TemplateView extends Menu {
         makeColorButtons(colors, cells);
         frame.addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e) {
-                try { stopwatchController.closeStopwatch();} catch (SQLException e1) {e1.printStackTrace();}
+                if (stopwatchController != null) {
+                    try {
+                        stopwatchController.closeStopwatch();
+                    } catch (SQLException e1) {
+                        e1.printStackTrace();
+                    }
+                }
             }
         });
     }
@@ -272,7 +284,13 @@ public class TemplateView extends Menu {
      * This method directs the user back to the Template Select Menu
      */
     private void backToSelectListener(){
-        try { stopwatchController.closeStopwatch(); } catch(SQLException e) { e.printStackTrace(); }
+        if (stopwatchController != null) {
+            try {
+                stopwatchController.closeStopwatch();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
         frame.getContentPane().removeAll();
         TemplateSelectMenuView select = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
         select.display();
