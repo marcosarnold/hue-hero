@@ -151,6 +151,17 @@ public class ConnectionFactory {
         return difficulty;
     }
 
+    /**
+     * Create a template from an image.
+     *
+     * <p>Each pixel in the image will correspond to one cell in the created template, so the passed image may be no
+     * bigger than 998x998 pixels, and probably shouldn't be more than about 20x20 or maybe 30x30.</p>
+     * @param connection The database connection to use.
+     * @param inputImage The image to create the template from.
+     * @param name The name of the template to create.
+     * @return The created template.
+     * @throws SQLException If something goofy happens with the database connection.
+     */
     public static TemplateI createTemplate(Connection connection, BufferedImage inputImage, String name) throws SQLException {
         ResultSet ids = connection.prepareStatement(
                 "SELECT name " +
@@ -171,6 +182,12 @@ public class ConnectionFactory {
         return template;
     }
 
+    /**
+     * Add a template to the database.
+     * @param connection The database connection to use.
+     * @param template The template to add to the database.
+     * @throws SQLException If something goofy happens with the database connection.
+     */
     public static void addTemplateToDatabase(Connection connection, TemplateI template) throws SQLException {
         PreparedStatement addTemplate = connection.prepareStatement(
                 "INSERT INTO template(name, width, height, difficulty) " +
