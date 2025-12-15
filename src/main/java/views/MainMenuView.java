@@ -8,16 +8,27 @@ import java.awt.*;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+/*
+ * This class represents the "Main" Menu
+ * Extends the Menu class and provides the user with options for where to navigate next.
+ */
 public class MainMenuView extends Menu {
 
     /**
-     * Constructor for the MainMenuView class
+     * This method is a constructor for the Main Menu View class
+     * @param frame- the GUI frame to render the template on
+     * @param connection - the connection to the SQL database
+     * @param account - the current account the user is logged in with
+     * @throws SQLException
      */
     public MainMenuView(JFrame frame, Connection connection, AccountI account) {
         super(frame, connection, account);
         setupUI();
     }
-
+    /**
+     *  Sets up Java Swing components for the "Main" Menu
+     *  Adds the Title, template select option, and leaderboard option.
+     */
     public void setupUI() {
         JLabel title = new JLabel("MAIN MENU");
         title.setFont(new Font("Arial", Font.BOLD, 60));

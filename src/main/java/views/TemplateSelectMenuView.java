@@ -7,16 +7,27 @@ import java.awt.*;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+/*
+ * This class represents the "Template Select" Menu
+ * Extends the Menu class and provides template options for the user to choose from.
+ */
 public class TemplateSelectMenuView extends Menu {
 
     /**
-     * Constructor for the TemplateSelectMenuView class
+     * This method is a constructor for the Template Select Menu View class
+     * @param frame- the GUI frame to render the template on
+     * @param connection - the connection to the SQL database
+     * @param account - the current account the user is logged in with
+     * @throws SQLException
      */
     public TemplateSelectMenuView(JFrame frame, Connection connection, AccountI account) {
         super(frame, connection, account);
         setupUI();  // build specific UI for this menu
     }
-
+    /**
+     *  Sets up Java Swing components for the "Template Select" Menu
+     *  Adds the Title, back button, and template options.
+     */
     private void setupUI(){
         JLabel title = new JLabel("TEMPLATES");
         title.setFont(new Font("Arial", Font.BOLD, 60));

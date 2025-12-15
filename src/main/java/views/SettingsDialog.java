@@ -4,9 +4,17 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.prefs.Preferences;
 
+/*
+ * This class creates a JDialog for the user to set their preferred settings
+ */
 public class SettingsDialog extends JDialog {
     private Preferences prefs;
 
+    /**
+     * This method is a constructor for the SettingsDialog class
+     * @param parent - the frame to create the JDialog on
+     * @param username - the name the user has currently signed in as
+     */
     public SettingsDialog(JFrame parent, String username) {
         super(parent, "Settings", true);// modal dialog
         prefs = Preferences.userRoot().node(this.getClass().getName() + username);
@@ -37,6 +45,12 @@ public class SettingsDialog extends JDialog {
             dispose();});
         add(closeButton);
     }
+
+    /**
+     * This method saves the user's selected settings so they can be used during the game
+     * @param competitive: the JCheckBox for the competitive mode setting
+     * @param music: the JCheckBox for the music mode setting
+     */
     private void saveSettings(JCheckBox competitive, JCheckBox music) {
         prefs.putBoolean("competitiveMode", competitive.isSelected());
         prefs.putBoolean("musicMode", music.isSelected());

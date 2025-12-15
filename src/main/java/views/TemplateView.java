@@ -11,8 +11,9 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.HashSet;
 
-/**
- * This class creates a template view using java swing.
+/*
+ * This class represents the "Template" game
+ * Extends the Menu class and provides a display of the selected template for the user to fill.
  */
 public class TemplateView extends Menu {
     private Template template;
@@ -23,7 +24,11 @@ public class TemplateView extends Menu {
     private StopwatchController stopwatchController;
 
     /**
-     * Constructor for the TemplateView class
+     * This method is a constructor for the Template View class
+     * @param frame- the GUI frame to render the template on
+     * @param connection - the connection to the SQL database
+     * @param account - the current account the user is logged in with
+     * @throws SQLException
      */
     public TemplateView(JFrame frame, Connection connection, AccountI account) throws SQLException {
         super(frame, connection, account);
@@ -42,6 +47,16 @@ public class TemplateView extends Menu {
                 {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
         };
         template = new Template(1, TemplateDifficulty.EASY, cells);
+        setupUI(cells, account);
+    }
+
+    /**
+     * This method sets up the user interface for the Template View
+     * @param cells - the 2x2 array of cells used to display the template in the GUI
+     * @param account - the current account the user has signed in with
+     * @throws SQLException
+     */
+    public void setupUI(Cell[][] cells, AccountI account) throws SQLException {
         createButtons();
         addSettingsButton();
         JPanel panel = new JPanel();
@@ -49,7 +64,6 @@ public class TemplateView extends Menu {
         boolean competitiveMode = prefs.getBoolean("competitiveMode", false);
         if (competitiveMode) {
             createStopwatch(new StopwatchController(bigConnection, account, template));
-
         }
         panel.setLayout(new GridLayout(cells.length, cells[0].length));
         panel.setBounds(100, 75, 300, 300);
@@ -70,7 +84,7 @@ public class TemplateView extends Menu {
                 }
             }
         });
-    }
+    };
 
     /**
      * This method creates a stopwatch and displays it to the user
