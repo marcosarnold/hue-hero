@@ -20,7 +20,7 @@ public class Main {
 
                 ConnectionFactory.createTemplate(connection, image, args[3]);
                 return;
-            } else if (args[0].equals("--add-template")) {
+            } else if (args.length >= 1 && args[0].equals("--add-template")) {
                 System.err.println(
                         "To add a template to the db, pass --add-template <path to template image> --name <name>");
                 System.exit(1);
