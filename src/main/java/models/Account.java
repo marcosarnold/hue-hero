@@ -36,7 +36,7 @@ public class Account implements AccountI, Comparable<Account> {
 
     /**
      * @param other the other account instance
-     * @return the value 0 if x == y; a value less than 0 if x &lt y; and a value greater than 0 if x > y
+     * @return the value 0 if x == y; a value less than 0 if x &lt; y; and a value greater than 0 if x &gt; y
      */
     @Override
     public int compareTo(Account other) {
