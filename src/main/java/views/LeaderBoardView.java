@@ -8,13 +8,20 @@ import java.util.Set;
 
 import models.*;
 
+/*
+ * This class represents the "Leaderboard" Menu
+ * Extends the Menu class and displays the current highest scoring users.
+ */
 public class LeaderBoardView extends Menu {
     String[] highscores;
     private final SourceView source;
 
-    //LeaderboardControllerI lbcontroller;
     /**
-     * This method is a constructor for the LeaderBoard view
+     * This method is a constructor for the Leaderboard View class
+     * @param frame- the GUI frame to render the template on
+     * @param connection - the connection to the SQL database
+     * @param account - the current account the user is logged in with
+     * @throws SQLException
      */
     public LeaderBoardView(JFrame frame, Connection connection, AccountI account, SourceView source) {
         super(frame, connection, account);

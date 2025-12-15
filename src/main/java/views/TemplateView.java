@@ -2,6 +2,7 @@ package views;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
+import java.util.prefs.Preferences;
 
 import javax.swing.*;
 import java.awt.*;
@@ -10,8 +11,9 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.HashSet;
 
-/**
- * This class creates a template view using java swing.
+/*
+ * This class represents the "Template" game
+ * Extends the Menu class and provides a display of the selected template for the user to fill.
  */
 public class TemplateView extends Menu {
     private Template template;
@@ -22,7 +24,11 @@ public class TemplateView extends Menu {
     private StopwatchController stopwatchController;
 
     /**
-     * Constructor for the TemplateView class
+     * This method is a constructor for the Template View class
+     * @param frame- the GUI frame to render the template on
+     * @param connection - the connection to the SQL database
+     * @param account - the current account the user is logged in with
+     * @throws SQLException
      */
     public TemplateView(JFrame frame, Connection connection, AccountI account) throws SQLException {
         super(frame, connection, account);
@@ -40,11 +46,25 @@ public class TemplateView extends Menu {
                 {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
                 {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
         };
-        template = new Template("Heart", TemplateDifficulty.EASY, cells);
+        template = new Template(1, TemplateDifficulty.EASY, cells);
+        setupUI(cells, account);
+    }
+
+    /**
+     * This method sets up the user interface for the Template View
+     * @param cells - the 2x2 array of cells used to display the template in the GUI
+     * @param account - the current account the user has signed in with
+     * @throws SQLException
+     */
+    public void setupUI(Cell[][] cells, AccountI account) throws SQLException {
         createButtons();
         addSettingsButton();
         JPanel panel = new JPanel();
-        createStopwatch(new StopwatchController(bigConnection, account, template));
+        Preferences prefs = Preferences.userRoot().node(SettingsDialog.class.getName() + account.getUsername());
+        boolean competitiveMode = prefs.getBoolean("competitiveMode", false);
+        if (competitiveMode) {
+            createStopwatch(new StopwatchController(bigConnection, account, template));
+        }
         panel.setLayout(new GridLayout(cells.length, cells[0].length));
         panel.setBounds(100, 75, 300, 300);
         HashSet<Color> colors = new HashSet<>();
@@ -55,10 +75,16 @@ public class TemplateView extends Menu {
         makeColorButtons(colors, cells);
         frame.addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e) {
-                try { stopwatchController.closeStopwatch();} catch (SQLException e1) {e1.printStackTrace();}
+                if (stopwatchController != null) {
+                    try {
+                        stopwatchController.closeStopwatch();
+                    } catch (SQLException e1) {
+                        e1.printStackTrace();
+                    }
+                }
             }
         });
-    }
+    };
 
     /**
      * This method creates a stopwatch and displays it to the user
@@ -272,7 +298,13 @@ public class TemplateView extends Menu {
      * This method directs the user back to the Template Select Menu
      */
     private void backToSelectListener(){
-        try { stopwatchController.closeStopwatch(); } catch(SQLException e) { e.printStackTrace(); }
+        if (stopwatchController != null) {
+            try {
+                stopwatchController.closeStopwatch();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
         frame.getContentPane().removeAll();
         TemplateSelectMenuView select = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
         select.display();
@@ -290,7 +322,7 @@ public class TemplateView extends Menu {
         settingsButton.setFocusPainted(false);
 
         settingsButton.addActionListener(e -> {
-            SettingsDialog dialog = new SettingsDialog(frame);
+            SettingsDialog dialog = new SettingsDialog(frame, currentAccount.getUsername());
             dialog.setVisible(true);
         });
 
