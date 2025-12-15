@@ -10,7 +10,9 @@ import java.util.ArrayList;
 // TODO see if this actually works
 import models.*;
 
-
+/**
+ * A class for creating {@link Connection}s and handling other miscellaneous database-related tasks.
+ */
 public class ConnectionFactory {
     // Make sure this class can't be instantiated on accident
     private ConnectionFactory() throws InstantiationException {
