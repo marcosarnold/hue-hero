@@ -3,12 +3,12 @@ package controllers;
 import models.Cell;
 import models.Template;
 
-public class AutoFill {
+public class AutoFiller {
 
     private Template template;
     private Cell[][] cells;
 
-    public AutoFill(Template template) {
+    public AutoFiller(Template template) {
         this.template = template;
         cells = new Cell[template.getHeight()][template.getWidth()];
         for (int i = 0; i < template.getHeight(); i++) {
@@ -17,9 +17,13 @@ public class AutoFill {
             }
         }
     }
+
+    public Cell[][] getCells() {
+        return cells;
+    }
     
     public void fillDiagonally(Template t) {
-        t.getCell(0, 0).fill();
+        //t.getCell(0, 0).fill();
         int m = cells.length, n = cells[0].length;
         Cell[] result = new Cell[m * n];
         int row = 0, col = 0;
