@@ -7,12 +7,21 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
-// TODO javadoc & tests
-
+/**
+ * The settings controller.
+ */
 public class SettingsController implements SettingsControllerI {
     AccountI account;
     Connection connection;
     PreparedStatement setAccountSettings;
+
+    /**
+     * Creates a new SettingsController.
+     * @param connection The connection to the database.
+     * @param account The account this SettingsController is adjusting settings for.
+     * @throws SQLException If something goes wrong with the connection to the database. This constructor creates some
+     *                      prepared statements that other functions in this class use, so it does access the database.
+     */
     public SettingsController(Connection connection, AccountI account) throws SQLException {
         this.connection = connection;
         this.account = account;
@@ -28,6 +37,7 @@ public class SettingsController implements SettingsControllerI {
      * Set this user's settings.
      *
      * @param settings The desired settings.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
     @Override
     public void setSettings(SettingsI settings) throws SQLException {
