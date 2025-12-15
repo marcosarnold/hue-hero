@@ -22,13 +22,13 @@ public class TemplatesListController implements TemplatesListControllerI {
         this.getCells = connection.prepareStatement(
                 "SELECT colorr,colorb,colorg,number,x,y " +
                         "FROM cell " +
-                        "WHERE tid=?;"
+                        "WHERE tname=?;"
         );
     }
 
-    private Cell[][] getCells(int templateID, int templateWidth, int templateHeight) throws SQLException {
+    private Cell[][] getCells(String templateName, int templateWidth, int templateHeight) throws SQLException {
         Cell[][] cells = new Cell[templateWidth][templateHeight];
-        this.getCells.setInt(1, templateID);
+        this.getCells.setString(1, templateName);
         ResultSet result = getCells.executeQuery();
 
         while (result.next()) {
@@ -67,11 +67,11 @@ public class TemplatesListController implements TemplatesListControllerI {
                 }
             }
 
-            int id = templatesSQL.getInt("id");
+            String name = templatesSQL.getString("name");
 
-            Cell[][] cells = getCells(id, templatesSQL.getInt("width"), templatesSQL.getInt("height"));
+            Cell[][] cells = getCells(name, templatesSQL.getInt("width"), templatesSQL.getInt("height"));
 
-            templates.add(new Template(id, difficulty, cells));
+            templates.add(new Template(name, difficulty, cells));
         }
 
         TemplateI[] ret = new TemplateI[0];

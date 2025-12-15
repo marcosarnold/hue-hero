@@ -58,11 +58,11 @@ class AccountTest { @Test
     }
 
     @Test
-    void getTemplateID() {
+    void getTemplateName() {
         Cell[][] cells = new Cell[5][5];
-        Template template = new Template(0, TemplateDifficulty.EASY, cells);
-        Assertions.assertEquals(0, template.getTemplateID());
-        template = new Template(6767, TemplateDifficulty.EASY, cells);
-        Assertions.assertEquals(6767, template.getTemplateID());
+        Template template = new Template("test template", TemplateDifficulty.EASY, cells);
+        Assertions.assertEquals("test template", template.getName());
+        template = new Template("6767", TemplateDifficulty.EASY, cells);
+        Assertions.assertEquals("6767", template.getName());
     }
 }

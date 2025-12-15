@@ -13,9 +13,9 @@ class TemplateTest {
     @Test
     void getDifficulty() {
         Cell[][] cells = new Cell[5][5];
-        Template template = new Template(0, TemplateDifficulty.EASY, cells);
-        Template template2 = new Template(0, TemplateDifficulty.MEDIUM, cells);
-        Template template3 = new Template(0, TemplateDifficulty.HARD, cells);
+        Template template = new Template("0", TemplateDifficulty.EASY, cells);
+        Template template2 = new Template("0", TemplateDifficulty.MEDIUM, cells);
+        Template template3 = new Template("0", TemplateDifficulty.HARD, cells);
 
         Assertions.assertEquals(TemplateDifficulty.EASY, template.getDifficulty());
         Assertions.assertEquals(TemplateDifficulty.MEDIUM, template2.getDifficulty());
@@ -40,12 +40,12 @@ class TemplateTest {
                 {cyanCell, purpleCell, purpleCell}
         };
 
-        Template template = new Template(0, TemplateDifficulty.EASY, cells);
+        Template template = new Template("0", TemplateDifficulty.EASY, cells);
         Cell[][] cells2 = new Cell[500][500];
         cells2[67][69] = redCell;
         cells2[69][67] = cyanCell;
 
-        Template template2 = new Template(0, TemplateDifficulty.EASY, cells2);
+        Template template2 = new Template("0", TemplateDifficulty.EASY, cells2);
         Assertions.assertEquals(template.getCell(3, 2), purpleCell);
         Assertions.assertEquals(template.getCell(0, 0), redCell);
         Assertions.assertEquals(template.getCell(2, 0), purpleCell);
@@ -56,7 +56,7 @@ class TemplateTest {
     @Test
     void getHeight() {
         Cell[][] cells = new Cell[12][5];
-        Template template = new Template(0, TemplateDifficulty.EASY, cells);
+        Template template = new Template("0", TemplateDifficulty.EASY, cells);
         Color red = new Color(255, 0, 0);
 
         for (int i = 0; i < 12; i++) {
@@ -66,7 +66,7 @@ class TemplateTest {
         }
 
         Cell[][] cells2 = new Cell[500][500];
-        Template template2 = new Template(0, TemplateDifficulty.EASY, cells2);
+        Template template2 = new Template("0", TemplateDifficulty.EASY, cells2);
         for (int i = 0; i < 500; i++) {
             for (int j = 0; j < 500; j++) {
                 cells2[i][j] = new Cell(j, red);
@@ -74,7 +74,7 @@ class TemplateTest {
         }
 
         Cell[][] cells3 = new Cell[0][0];
-        Template template3 = new Template(0, TemplateDifficulty.EASY, cells3);
+        Template template3 = new Template("0", TemplateDifficulty.EASY, cells3);
         for (int i = 0; i < 0; i++) {
             for (int j = 0; j < 0; j++) {
                 cells3[i][j] = new Cell(j, red);
@@ -89,7 +89,7 @@ class TemplateTest {
     @Test
     void getWidth() {
         Cell[][] cells = new Cell[5][123];
-        Template template = new Template(0, TemplateDifficulty.EASY, cells);
+        Template template = new Template("0", TemplateDifficulty.EASY, cells);
         Color red = new Color(255, 0, 0);
 
         for (int i = 0; i < 5; i++) {
@@ -99,7 +99,7 @@ class TemplateTest {
         }
 
         Cell[][] cells2 = new Cell[0][123];
-        Template template2 = new Template(0, TemplateDifficulty.EASY, cells2);
+        Template template2 = new Template("0", TemplateDifficulty.EASY, cells2);
         for (int i = 0; i < 0; i++) {
             for (int j = 5; j < 5; j++) {
                 cells2[i][j] = new Cell(j, red);
@@ -107,7 +107,7 @@ class TemplateTest {
         }
 
         Cell[][] cells3 = new Cell[0][0];
-        Template template3 = new Template(0, TemplateDifficulty.EASY, cells3);
+        Template template3 = new Template("0", TemplateDifficulty.EASY, cells3);
         for (int i = 0; i < 0; i++) {
             for (int j = 0; j < 0; j++) {
                 cells3[i][j] = new Cell(j, red);

@@ -23,10 +23,10 @@ public class TemplateController implements TemplateControllerI {
                         "WHERE x=?" +
                         "AND y=?" +
                         "AND username=?" +
-                        "AND tid = ?;"
+                        "AND tname = ?;"
         );
         setUserTemplateCell.setString(4, account.getUsername());
-        setUserTemplateCell.setInt(5, template.getTemplateID());
+        setUserTemplateCell.setString(5, template.getName());
 
         getUserTemplateCell = connection.prepareStatement(
                 "SELECT isfilled " +
@@ -34,18 +34,18 @@ public class TemplateController implements TemplateControllerI {
                         "WHERE x=? " +
                         "AND y=? " +
                         "AND username=? " +
-                        "AND tid=?;"
+                        "AND tname=?;"
         );
         getUserTemplateCell.setString(3, account.getUsername());
-        getUserTemplateCell.setInt(4, template.getTemplateID());
+        getUserTemplateCell.setString(4, template.getName());
 
         insertUserTemplateCell = connection.prepareStatement(
                 "INSERT " +
-                        "INTO usertemplatecell(x, y, username, tid, isfilled) " +
+                        "INTO usertemplatecell(x, y, username, tname, isfilled) " +
                         "VALUES (?, ?, ?, ?, ?);"
         );
         insertUserTemplateCell.setString(3, account.getUsername());
-        insertUserTemplateCell.setInt(4, template.getTemplateID());
+        insertUserTemplateCell.setString(4, template.getName());
     }
 
     /**

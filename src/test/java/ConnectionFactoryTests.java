@@ -1,12 +1,23 @@
 import controllers.ConnectionFactory;
 import io.github.cdimascio.dotenv.Dotenv;
+import models.Template;
+import models.TemplateI;
 import org.junit.jupiter.api.*;
 
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.Buffer;
+import java.nio.BufferOverflowException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -87,20 +98,11 @@ public class ConnectionFactoryTests {
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "account");
             }
 
-            statement = connection.prepareStatement("DESCRIBE availablecolors;");
-            columns = statement.executeQuery();
-            {
-                String[] expectedFields = {"tid", "colorr", "colorg", "colorb"};
-                String[] expectedTypes = {"int", "int", "int", "int"};
-                String[] expectedKeys = {"", "", "", ""};
-                checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "availablecolors");
-            }
-
             statement = connection.prepareStatement("DESCRIBE cell;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"tid", "colorr", "colorg", "colorb", "number", "x", "y"};
-                String[] expectedTypes = {"int", "int", "int", "int", "int", "int", "int"};
+                String[] expectedFields = {"tname", "colorr", "colorg", "colorb", "number", "x", "y"};
+                String[] expectedTypes = {"varchar(32)", "int", "int", "int", "int", "int", "int"};
                 String[] expectedKeys = {"", "", "", "", "", "PRI", "PRI"};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "cell");
             }
@@ -117,8 +119,8 @@ public class ConnectionFactoryTests {
             statement = connection.prepareStatement("DESCRIBE template;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"id", "height", "width"};
-                String[] expectedTypes = {"int", "int", "int"};
+                String[] expectedFields = {"name", "height", "width"};
+                String[] expectedTypes = {"varchar(32)", "int", "int"};
                 String[] expectedKeys = {"PRI", "", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "template");
             }
@@ -126,8 +128,8 @@ public class ConnectionFactoryTests {
             statement = connection.prepareStatement("DESCRIBE usertemplate;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"username", "tid", "inprogress", "stopwatch"};
-                String[] expectedTypes = {"varchar(32)", "int", "tinyint(1)", "int"};
+                String[] expectedFields = {"username", "tname", "inprogress", "stopwatch"};
+                String[] expectedTypes = {"varchar(32)", "varchar(32)", "tinyint(1)", "int"};
                 String[] expectedKeys = {"", "", "", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "usertemplate");
             }
@@ -135,14 +137,142 @@ public class ConnectionFactoryTests {
             statement = connection.prepareStatement("DESCRIBE usertemplatecell;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"x", "y", "username", "tid", "isfilled"};
-                String[] expectedTypes = {"int", "int", "varchar(32)", "int", "tinyint(1)"};
+                String[] expectedFields = {"x", "y", "username", "tname", "isfilled"};
+                String[] expectedTypes = {"int", "int", "varchar(32)", "varchar(32)", "tinyint(1)"};
                 String[] expectedKeys = {"", "", "", "", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "usertemplatecell");
             }
 
         } catch (SQLException e) {
             fail(e);
+        }
+    }
+
+    private void checkTemplateObject(TemplateI template, int expectedWidth, int expectedHeight) {
+        Assertions.assertEquals(expectedWidth, template.getWidth());
+        Assertions.assertEquals(expectedHeight, template.getHeight());
+
+        Assertions.assertEquals(new Color(255, 255, 255),
+                template.getCell(expectedWidth - 1, expectedHeight - 1).getColor());
+        Assertions.assertEquals(new Color(255, 255, 255),
+                template.getCell(0, 0).getColor());
+        Assertions.assertEquals(new Color(214, 44, 44),
+                template.getCell(1, 1).getColor());
+        Assertions.assertEquals(new Color(255, 255, 255),
+                template.getCell(0, expectedHeight - 1).getColor());
+        Assertions.assertEquals(new Color(255, 255, 255),
+                template.getCell(expectedWidth - 1, 0).getColor());
+    }
+
+    private void checkCell(Color color, int x, int y, PreparedStatement getCell) throws SQLException {
+        getCell.setInt(2, x);
+        getCell.setInt(3, y);
+
+        ResultSet cell = getCell.executeQuery();
+        cell.next();
+
+        Assertions.assertEquals(color.getRed(), cell.getInt("colorr"));
+        Assertions.assertEquals(color.getGreen(), cell.getInt("colorg"));
+        Assertions.assertEquals(color.getBlue(), cell.getInt("colorb"));
+    }
+
+    private void checkTemplateTable(TemplateI template, int expectedWidth, int expectedHeight) throws SQLException {
+        PreparedStatement getCell = connection.prepareStatement(
+                "SELECT colorr,colorg,colorb,number " +
+                        "FROM cell " +
+                        "WHERE tname = ? " +
+                        "AND x = ? " +
+                        "AND y = ?;"
+        );
+        getCell.setString(1, template.getName());
+
+        PreparedStatement getTemplate = connection.prepareStatement(
+                "SELECT height,width " +
+                        "FROM template " +
+                        "WHERE name = ?"
+        );
+        getTemplate.setString(1, template.getName());
+
+        ResultSet templateResult = getTemplate.executeQuery();
+        templateResult.next();
+        Assertions.assertEquals(expectedWidth, templateResult.getInt("width"));
+        Assertions.assertEquals(expectedHeight, templateResult.getInt("height"));
+
+        checkCell(
+                new Color(255, 255, 255),
+                expectedWidth - 1,
+                expectedHeight - 1,
+                getCell
+        );
+
+        checkCell(
+                new Color(255, 255, 255),
+                0,
+                0,
+                getCell
+        );
+
+        checkCell(
+                new Color(214, 44, 44),
+                1,
+                1,
+                getCell
+        );
+
+        checkCell(
+                new Color(255, 255, 255),
+                0,
+                expectedHeight - 1,
+                getCell
+        );
+
+        checkCell(
+                new Color(255, 255, 255),
+                expectedWidth - 1,
+                0,
+                getCell
+        );
+    }
+
+    @Test
+    @Order(3)
+    void testCreateTemplate() throws IOException, SQLException {
+        InputStream imageStream = Thread.currentThread()
+                .getContextClassLoader()
+                // We bundle the PNG into the binary because it guarantees that we won't have weird environment issues
+                // in CI and it *should* only get compiled into the test binary, so we're not worrying about it
+                // increasing the size of distributed binaries or anything
+                .getResourceAsStream("test_heart.png");
+        BufferedImage image = ImageIO.read(imageStream);
+
+        TemplateI template = ConnectionFactory.createTemplate(connection, image, "Test Heart");
+
+        checkTemplateObject(template, image.getWidth(), image.getHeight());
+        checkTemplateTable(template, image.getWidth(), image.getHeight());
+    }
+
+    // quick-and-dirty dummy test to figure out the pixel color values of the test image
+    @Test
+    @Disabled
+    void printCellColorValues() throws IOException {
+        InputStream imageStream = Thread.currentThread()
+                .getContextClassLoader()
+                .getResourceAsStream("test_heart.png");
+        BufferedImage image = ImageIO.read(imageStream);
+
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                int rgb = image.getRGB(x, y);
+                int r = (rgb >> 16) & 0xff;
+                int g = (rgb >> 8) & 0xff;
+                int b = rgb & 0xff;
+
+                System.out.print(r + ",");
+                System.out.print(g + ",");
+                System.out.print(b + ",");
+                System.out.print(" ");
+            }
+            System.out.println();
         }
     }
 }
