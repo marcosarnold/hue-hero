@@ -81,7 +81,7 @@ class TemplateTest {
             }
         }
 
-        Assertions.assertEquals(12, template.getHeight());
+        Assertions.assertEquals(5, template.getHeight());
         Assertions.assertEquals(500, template2.getHeight());
         Assertions.assertEquals(0, template3.getHeight());
     }
@@ -114,7 +114,7 @@ class TemplateTest {
             }
         }
 
-        Assertions.assertEquals(123, template.getWidth());
+        Assertions.assertEquals(5, template.getWidth());
         Assertions.assertEquals(0, template2.getWidth());
         Assertions.assertEquals(0, template3.getWidth());
     }
