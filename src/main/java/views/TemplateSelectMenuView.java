@@ -107,7 +107,7 @@ public class TemplateSelectMenuView extends Menu {
         settingsButton.setFocusPainted(false);
 
         settingsButton.addActionListener(e -> {
-            SettingsDialog dialog = new SettingsDialog(frame);
+            SettingsDialog dialog = new SettingsDialog(frame, currentAccount.getUsername());
             dialog.setVisible(true);
         });
 

@@ -2,11 +2,14 @@ package views;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.prefs.Preferences;
 
 public class SettingsDialog extends JDialog {
+    private Preferences prefs;
 
-    public SettingsDialog(JFrame parent) {
-        super(parent, "Settings", true); // modal dialog
+    public SettingsDialog(JFrame parent, String username) {
+        super(parent, "Settings", true);// modal dialog
+        prefs = Preferences.userRoot().node(this.getClass().getName() + username);
 
         setSize(300, 250);
         setLocationRelativeTo(parent);
@@ -19,15 +22,23 @@ public class SettingsDialog extends JDialog {
 
         JCheckBox competitiveSwitch = new JCheckBox("Competitive Mode");
         competitiveSwitch.setBounds(50, 70, 200, 30);
+        competitiveSwitch.setSelected(prefs.getBoolean("competiveMode", false));
         add(competitiveSwitch);
 
         JCheckBox musicSwitch = new JCheckBox("Music Mode");
         musicSwitch.setBounds(50, 110, 200, 30);
+        musicSwitch.setSelected(prefs.getBoolean("musicMode", false));
         add(musicSwitch);
 
         JButton closeButton = new JButton("Close");
         closeButton.setBounds(90, 160, 120, 35);
-        closeButton.addActionListener(e -> dispose());
+        closeButton.addActionListener(e -> {
+            saveSettings(competitiveSwitch, musicSwitch);
+            dispose();});
         add(closeButton);
+    }
+    private void saveSettings(JCheckBox competitive, JCheckBox music) {
+        prefs.putBoolean("competiveMode", competitive.isSelected());
+        prefs.putBoolean("musicMode", music.isSelected());
     }
 }
