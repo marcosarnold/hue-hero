@@ -11,10 +11,19 @@ import java.util.Arrays;
 
 // TODO javadoc & tests
 
+/**
+ * The controller for the leaderboard.
+ */
 public class LeaderboardController implements LeaderboardControllerI {
     private final PreparedStatement getTemplateProgresses;
     private final PreparedStatement getNumUsersWithProgress;
 
+    /**
+     * Creates a new LeaderboardController.
+     * @param connection The connection to the database.
+     * @throws SQLException If something goes wrong with the connection to the database. This method prepares some
+     *                      statements eventually used by other methods, so that's why it interacts with the database.
+     */
     public LeaderboardController(Connection connection) throws SQLException {
 
         getTemplateProgresses = connection.prepareStatement(
@@ -34,6 +43,7 @@ public class LeaderboardController implements LeaderboardControllerI {
      *
      * @return The current leaderboard as a list of accounts. The first element in the list is the #1 player on the
      * leaderboard, the second element is the #2 player, and so on.
+     * @throws SQLException If there's an error in the database connection.
      */
     @Override
     public AccountI[] getCurrentLeaderboard() throws SQLException {
