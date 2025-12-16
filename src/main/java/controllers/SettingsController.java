@@ -1,6 +1,7 @@
 package controllers;
 
 import models.AccountI;
+import models.Settings;
 import models.SettingsI;
 
 import java.sql.Connection;
@@ -43,6 +44,6 @@ public class SettingsController implements SettingsControllerI {
      */
     @Override
     public SettingsI getSettings() throws SQLException {
-        return null;
+        return new Settings(false);
     }
 }
