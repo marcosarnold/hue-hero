@@ -519,4 +519,5 @@ public class TemplateView extends Menu {
         rowOffset = Math.max(0, Math.min(rowOffset, cells.length - viewRows));
         colOffset = Math.max(0, Math.min(colOffset, cells[0].length - viewCols));
     }
+    // this is a comment
 }
