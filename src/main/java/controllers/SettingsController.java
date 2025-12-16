@@ -44,7 +44,8 @@ public class SettingsController implements SettingsControllerI {
      */
     @Override
     public void setSettings(SettingsI settings) throws SQLException {
-        setAccountSettings.setBoolean(1, settings.getStopwatchIsEnabled());
+        setAccountSettings.setBoolean(2, settings.getStopwatchIsEnabled());
+        setAccountSettings.executeUpdate();
     }
 
     /**
