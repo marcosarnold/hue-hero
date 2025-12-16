@@ -8,10 +8,20 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+/**
+ * The user management controller. Acts as an interface between the account registration and sign-in menu on the
+ * frontend and the user data on the backend.
+ */
 public class UserManagementController implements UserManagementControllerI {
     private final PreparedStatement getAccount;
     private final PreparedStatement insertAccount;
 
+    /**
+     * Creates a new UserManagementController
+     * @param connection The connection to the database.
+     * @throws SQLException If something goes wrong with the connection to the database. This method prepares some
+     *                      statements that other methods use, so that's why it interacts with the database.
+     */
     public UserManagementController(Connection connection) throws SQLException {
         this.getAccount = connection.prepareStatement(
                 "SELECT username " +
@@ -29,6 +39,7 @@ public class UserManagementController implements UserManagementControllerI {
      *
      * @param name The username of the account to get.
      * @return The retrieved account.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
     @Override
     public AccountI getAccount(String name) throws SQLException {
