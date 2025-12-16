@@ -52,7 +52,7 @@ public class TemplateView extends Menu {
         if (competitiveMode) {
             createStopwatch(new StopwatchController(bigConnection, account, template));
         }
-        panel.setLayout(new GridLayout(template.getHeight(), template.getWidth()));
+        panel.setLayout(new GridLayout(template.getWidth(), template.getHeight()));
         panel.setBounds(100, 75, 300, 300);
         HashSet<Color> colors = new HashSet<>();
         //displaying the cells on a panel
@@ -102,25 +102,27 @@ public class TemplateView extends Menu {
      * user to navigate to another menu
      */
     private void updateStopwatch(){
-        String[] options = {"Template Selection", "Leaderboard"};
         int seconds = stopwatchController.getCurrentTime(userActive);
         userActive = false;
         stopwatchLabel.setText(formatTime(seconds));
         if (isDone()) {
             stopwatchTimer.stop();
-            int choice = JOptionPane.showOptionDialog(frame, "Great job! Where would you like to go next?", "DONE", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
-            if (choice == 0) {
-                try {
-                    backToSelectListener();
-                } catch (SQLException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            if (choice == 1) {
-                toLB();
-            }
         }
     }
+    private void popUpWindow() {
+        String[] options = {"Template Selection", "Leaderboard"};
+        int choice = JOptionPane.showOptionDialog(frame, "Great job! Where would you like to go next?", "DONE", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+        if (choice == 0) {
+            try {
+                backToSelectListener();
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        if (choice == 1) {
+            toLB();
+        }
+    };
 
     /**
      * This method formats the time for the user to see on the window
@@ -140,8 +142,8 @@ public class TemplateView extends Menu {
         int filled = 0;
         int templateSize = template.getHeight() * template.getWidth();
 
-        for(int i = 0; i < template.getHeight(); i++) {
-            for(int j = 0; j < template.getWidth(); j++) {
+        for(int i = 0; i < template.getWidth(); i++) {
+            for(int j = 0; j < template.getHeight(); j++) {
                 if(template.getCell(i, j) != null && template.getCell(i, j).isFilled()) {
                     filled++;
                 }
@@ -162,15 +164,15 @@ public class TemplateView extends Menu {
      * @param panel the panel to add all the cells to
      */
     public void displayCells(HashSet<Color> colors, JPanel panel){
-        for(int row = 0; row < template.getHeight(); row++){
-            for(int col = 0; col < template.getWidth(); col++){
-                colors.add(template.getCell(col,row).getColor());
+        for(int i = 0; i < template.getWidth(); i++){
+            for(int j = 0; j < template.getHeight(); j++){
+                colors.add(template.getCell(i,j).getColor());
                 JPanel cellPanel = new JPanel();
-                JLabel number = new JLabel(String.valueOf(template.getCell(row,col).getNumber()));
+                JLabel number = new JLabel(String.valueOf(template.getCell(i,j).getNumber()));
                 cellPanel.add(number);
                 cellPanel.setBackground(Color.WHITE);
-                final int x = col;
-                final int y = row;
+                final int x = i;
+                final int y = j;
                 //changing the color of the cell when clicked
                 //if the selected color matches the correct color of the cell
                 cellPanel.addMouseListener(new MouseAdapter() {
@@ -182,6 +184,9 @@ public class TemplateView extends Menu {
                             cellPanel.setBackground(correctColor);
                             number.setVisible(false);
                             template.getCell(x,y).fill();
+                        }
+                        if (isDone()) {
+                            popUpWindow();
                         }
                     }
                 });
@@ -196,10 +201,10 @@ public class TemplateView extends Menu {
      */
     public void makeColorButtons(HashSet<Color> colors){
         HashMap<Color, Integer> colorToNumber = new HashMap<>();
-        for (int row = 0; row < template.getHeight(); row++){
-            for (int col = 0; col < template.getWidth(); col++){
-                Color cellColor = template.getCell(row, col).getColor();
-                int cellNumber = template.getCell(row, col).getNumber();
+        for (int i = 0; i < template.getWidth(); i++){
+            for (int j = 0; j < template.getHeight(); j++){
+                Color cellColor = template.getCell(i, j).getColor();
+                int cellNumber = template.getCell(i, j).getNumber();
                 colorToNumber.putIfAbsent(cellColor, cellNumber);
             }
         }

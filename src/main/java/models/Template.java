@@ -29,7 +29,7 @@ public class Template implements TemplateI {
      * @return the cell's instance
      */
     public CellI getCell(int x, int y) {
-        return cells[y][x];
+        return cells[x][y];
     }
 
     /**

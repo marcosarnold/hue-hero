@@ -27,7 +27,7 @@ public class TemplatesListController implements TemplatesListControllerI {
     }
 
     private Cell[][] getCells(String templateName, int templateWidth, int templateHeight) throws SQLException {
-        Cell[][] cells = new Cell[templateHeight][templateWidth];
+        Cell[][] cells = new Cell[templateWidth][templateHeight];
         this.getCells.setString(1, templateName);
         ResultSet result = getCells.executeQuery();
 
