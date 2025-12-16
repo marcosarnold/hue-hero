@@ -54,7 +54,7 @@ public class TemplateController implements TemplateControllerI {
         getUserTemplateCell.setString(4, template.getName());
 
         insertUserTemplateCell = connection.prepareStatement(
-                "INSERT " +
+                "REPLACE " +
                         "INTO usertemplatecell(x, y, username, tname, isfilled) " +
                         "VALUES (?, ?, ?, ?, ?);"
         );

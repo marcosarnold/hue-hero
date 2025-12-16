@@ -27,13 +27,13 @@ public class LeaderboardControllerTest {
     @Test
     void testGetCurrentLeaderboard() throws SQLException {
         PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO template(name, height, width, difficulty) " +
+                "REPLACE INTO template(name, height, width, difficulty) " +
                         "VALUES('little baby test template', 2, 2, 1);"
         );
         statement.executeUpdate();
 
         statement = connection.prepareStatement(
-                "INSERT INTO usertemplate(username, tname, inprogress, stopwatch) " +
+                "REPLACE INTO usertemplate(username, tname, inprogress, stopwatch) " +
                         "VALUES('test user', 'little baby test template', 0, 67);"
         );
        statement.executeUpdate();

@@ -35,13 +35,11 @@ public class StopwatchController implements StopwatchControllerI {
         this.cumulativeSecondsOnStopwatch = 0;
         this.timeOfLastStopwatchUpdate = Instant.now().getEpochSecond();
         this.setStopwatch = connection.prepareStatement(
-                "UPDATE usertemplate " +
-                        "SET stopwatch = ? " +
-                        "WHERE tname = ? " +
-                        "AND username = ?;"
+                "REPLACE INTO usertemplate(username, tname, stopwatch) " +
+                        "VALUES(?, ?, ?);"
         );
         setStopwatch.setString(2, template.getName());
-        setStopwatch.setString(3, account.getUsername());
+        setStopwatch.setString(1, account.getUsername());
     }
 
     /**
@@ -92,7 +90,7 @@ public class StopwatchController implements StopwatchControllerI {
     @Override
     public void closeStopwatch() throws SQLException {
         this.userIsInactive = true;
-        setStopwatch.setInt(1, cumulativeSecondsOnStopwatch);
+        setStopwatch.setInt(3, cumulativeSecondsOnStopwatch);
         setStopwatch.executeUpdate();
     }
 }

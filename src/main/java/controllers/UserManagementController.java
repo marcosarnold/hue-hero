@@ -13,7 +13,6 @@ import java.sql.SQLException;
  * frontend and the user data on the backend.
  */
 public class UserManagementController implements UserManagementControllerI {
-    private final PreparedStatement getAccount;
     private final PreparedStatement insertAccount;
 
     /**
@@ -23,13 +22,8 @@ public class UserManagementController implements UserManagementControllerI {
      *                      statements that other methods use, so that's why it interacts with the database.
      */
     public UserManagementController(Connection connection) throws SQLException {
-        this.getAccount = connection.prepareStatement(
-                "SELECT username " +
-                        "FROM account " +
-                        "WHERE username=?"
-        );
         this.insertAccount = connection.prepareStatement(
-                "INSERT INTO account(username) " +
+                "INSERT IGNORE INTO account(username) " +
                         "VALUES(?);"
         );
     }
@@ -46,19 +40,8 @@ public class UserManagementController implements UserManagementControllerI {
         // we honestly don't really need the account table in the DB, but it seems like good futureproofing - if we ever
         // did want to store information associated one-to-one or one-to-many (as opposed to many-to-one) with the
         // account, we could without modifying the entire database schema.
-        this.getAccount.setString(1, name);
-        ResultSet getAccountResult = getAccount.executeQuery();
-        getAccountResult.next();
-        try {
-            getAccountResult.getString("username");
-        } catch (SQLException e) {
-            if (e.getMessage().equals("Illegal operation on empty result set.")) {
-                this.insertAccount.setString(1, name);
-                this.insertAccount.executeUpdate();
-            } else {
-                throw e;
-            }
-        }
+        this.insertAccount.setString(1, name);
+        this.insertAccount.executeUpdate();
 
         return new Account(name);
     }

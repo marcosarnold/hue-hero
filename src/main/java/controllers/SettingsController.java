@@ -30,11 +30,10 @@ public class SettingsController implements SettingsControllerI {
         this.connection = connection;
         this.account = account;
         setAccountSettings = this.connection.prepareStatement(
-                "UPDATE settings " +
-                        "SET showstopwatch = ? " +
-                        "WHERE username = ?;"
+                "REPLACE INTO settings(username, showstopwatch) " +
+                        "VALUES(?, ?);"
         );
-        setAccountSettings.setString(2, account.getUsername());
+        setAccountSettings.setString(1, account.getUsername());
     }
 
     /**
