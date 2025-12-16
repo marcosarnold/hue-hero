@@ -9,10 +9,20 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
+/**
+ * The template list controller. Acts as an interface between the template list menu on the frontend and the template
+ * data on the backend.
+ */
 public class TemplatesListController implements TemplatesListControllerI {
     private final PreparedStatement getAllTemplateIDsAndDifficulties;
     private final PreparedStatement getCells;
 
+    /**
+     * Creates a new TemplatesListController.
+     * @param connection The connection to the database.
+     * @throws SQLException If something goes wrong with the connection to the database. This method creates some
+     *                      prepared statements that other methods will use later, so that's why it uses the database.
+     */
     public TemplatesListController(Connection connection) throws SQLException {
         this.getAllTemplateIDsAndDifficulties = connection.prepareStatement(
                 "SELECT * " +
@@ -47,6 +57,7 @@ public class TemplatesListController implements TemplatesListControllerI {
      * Gets all of the templates available.
      *
      * @return A list of all available templates.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
     @Override
     public TemplateI[] getTemplates() throws SQLException {
