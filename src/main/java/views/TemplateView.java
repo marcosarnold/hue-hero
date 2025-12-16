@@ -2,6 +2,8 @@ package views;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.prefs.Preferences;
 
 import javax.swing.*;
@@ -16,7 +18,7 @@ import java.util.HashSet;
  * Extends the Menu class and provides a display of the selected template for the user to fill.
  */
 public class TemplateView extends Menu {
-    private Template template;
+    private TemplateI template;
     private Color selectedColor;
     private JLabel stopwatchLabel;
     private Timer stopwatchTimer;
@@ -30,7 +32,7 @@ public class TemplateView extends Menu {
      * @param account - the current account the user is logged in with
      * @throws SQLException
      */
-    public TemplateView(JFrame frame, Connection connection, AccountI account) throws SQLException {
+    public TemplateView(JFrame frame, Connection connection, AccountI account, TemplateI template) throws SQLException {
         super(frame, connection, account);
         //hard code of a heart template
         //will eventually be replaced once controllers are complete
@@ -46,17 +48,16 @@ public class TemplateView extends Menu {
                 {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(2, Color.RED), new Cell(2, Color.RED), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
                 {new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK), new Cell(1, Color.PINK)},
         };
-        template = new Template(1, TemplateDifficulty.EASY, cells);
-        setupUI(cells, account);
+        this.template = template;
+        setupUI(account);
     }
 
     /**
      * This method sets up the user interface for the Template View
-     * @param cells - the 2x2 array of cells used to display the template in the GUI
      * @param account - the current account the user has signed in with
      * @throws SQLException
      */
-    public void setupUI(Cell[][] cells, AccountI account) throws SQLException {
+    public void setupUI(AccountI account) throws SQLException {
         createButtons();
         addSettingsButton();
         JPanel panel = new JPanel();
@@ -65,14 +66,14 @@ public class TemplateView extends Menu {
         if (competitiveMode) {
             createStopwatch(new StopwatchController(bigConnection, account, template));
         }
-        panel.setLayout(new GridLayout(cells.length, cells[0].length));
+        panel.setLayout(new GridLayout(template.getHeight(), template.getWidth()));
         panel.setBounds(100, 75, 300, 300);
         HashSet<Color> colors = new HashSet<>();
         //displaying the cells on a panel
-        displayCells(cells, colors, panel);
+        displayCells(colors, panel);
         frame.add(panel);
         //creating color selection buttons
-        makeColorButtons(colors, cells);
+        makeColorButtons(colors);
         frame.addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e) {
                 if (stopwatchController != null) {
@@ -123,7 +124,11 @@ public class TemplateView extends Menu {
             stopwatchTimer.stop();
             int choice = JOptionPane.showOptionDialog(frame, "Great job! Where would you like to go next?", "DONE", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
             if (choice == 0) {
-                backToSelectListener();
+                try {
+                    backToSelectListener();
+                } catch (SQLException e) {
+                    throw new RuntimeException(e);
+                }
             }
             if (choice == 1) {
                 toLB();
@@ -167,31 +172,30 @@ public class TemplateView extends Menu {
     }
     /**
      * Creates the panel of cells to show to the user
-     * @param cells the array of cells to display
      * @param colors a hashset of all the colors the template needs
      * @param panel the panel to add all the cells to
      */
-    public void displayCells(Cell[][] cells, HashSet<Color> colors, JPanel panel){
-        for(int i = 0; i < cells.length; i++){
-            for(int j = 0; j < cells[i].length; j++){
-                colors.add(cells[i][j].getColor());
+    public void displayCells(HashSet<Color> colors, JPanel panel){
+        for(int row = 0; row < template.getHeight(); row++){
+            for(int col = 0; col < template.getWidth(); col++){
+                colors.add(template.getCell(row,col).getColor());
                 JPanel cellPanel = new JPanel();
-                JLabel number = new JLabel(String.valueOf(cells[i][j].getNumber()));
+                JLabel number = new JLabel(String.valueOf(template.getCell(row,col).getNumber()));
                 cellPanel.add(number);
                 cellPanel.setBackground(Color.WHITE);
-                final int x = i;
-                final int y = j;
+                final int x = row;
+                final int y = col;
                 //changing the color of the cell when clicked
                 //if the selected color matches the correct color of the cell
                 cellPanel.addMouseListener(new MouseAdapter() {
                     public void mouseReleased(MouseEvent e) {
                         userActive = true;
-                        Color correctColor = cells[x][y].getColor();
+                        Color correctColor = template.getCell(x,y).getColor();
                         if (selectedColor == null) return;
                         if (selectedColor.equals(correctColor)) {
                             cellPanel.setBackground(correctColor);
                             number.setVisible(false);
-                            cells[x][y].fill();
+                            template.getCell(x,y).fill();
                         }
                     }
                 });
@@ -203,22 +207,23 @@ public class TemplateView extends Menu {
     /**
      * this method creates radiobuttons for the user to select a color to work with
      * @param colors a hashset of colors to make buttons for
-     * @param cells the array of cells the template needs
      */
-    public void makeColorButtons(HashSet<Color> colors, Cell[][] cells){
+    public void makeColorButtons(HashSet<Color> colors){
         HashMap<Color, Integer> colorToNumber = new HashMap<>();
-        for (int i = 0; i < cells.length; i++){
-            for (int j = 0; j < cells[i].length; j++){
-                Color cellColor = cells[i][j].getColor();
-                int cellNumber = cells[i][j].getNumber();
+        for (int row = 0; row < template.getHeight(); row++){
+            for (int col = 0; col < template.getWidth(); col++){
+                Color cellColor = template.getCell(row, col).getColor();
+                int cellNumber = template.getCell(row, col).getNumber();
                 colorToNumber.putIfAbsent(cellColor, cellNumber);
             }
         }
         JPanel colorButtons = new JPanel(new FlowLayout());
         colorButtons.setBounds(0, 390, 500, 150);
         colorButtons.setBackground(new Color(181, 223, 202));
+        ArrayList<Color> orderedColors = new ArrayList<>(colors);
+        Collections.sort(orderedColors, (c1, c2) -> Integer.compare(colorToNumber.get(c1), colorToNumber.get(c2)));
         ButtonGroup colorButtonGroup = new ButtonGroup();
-        for(Color c:colors){
+        for(Color c:orderedColors){
             int num = colorToNumber.get(c);
             JRadioButton colorSelector = new CircleRadioButton(c, num);
             colorSelector.setOpaque(false);
@@ -290,14 +295,20 @@ public class TemplateView extends Menu {
         //navigation to template selection
         JButton backToSelectButton = new JButton("Back");
         backToSelectButton.setBounds(10, 10, 100, 25);
-        backToSelectButton.addActionListener(e -> backToSelectListener());
+        backToSelectButton.addActionListener(e -> {
+            try {
+                backToSelectListener();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         frame.add(backToSelectButton);
     }
 
     /**
      * This method directs the user back to the Template Select Menu
      */
-    private void backToSelectListener(){
+    private void backToSelectListener() throws SQLException {
         if (stopwatchController != null) {
             try {
                 stopwatchController.closeStopwatch();

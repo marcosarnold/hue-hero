@@ -29,21 +29,21 @@ public class Template implements TemplateI {
      * @return the cell's instance
      */
     public CellI getCell(int x, int y) {
-        return cells[x][y];
+        return cells[y][x];
     }
 
     /**
      * @return the height of the cells array
      */
     public int getHeight() {
-        return cells.length > 0 ? cells[0].length : 0;
+        return cells.length;
     }
 
     /**
      * @return the width of the cells array
      */
     public int getWidth() {
-        return cells.length;
+        return cells.length > 0 ? cells[0].length : 0;
     }
 
     public String getName() {

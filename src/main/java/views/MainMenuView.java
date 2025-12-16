@@ -40,7 +40,13 @@ public class MainMenuView extends Menu {
         templateSelectButton.setFont(new Font("Arial", Font.PLAIN, 20));
         templateSelectButton.setBounds(150, 200, 200, 50);
         frame.add(templateSelectButton);
-        templateSelectButton.addActionListener(e -> toTemplateSelect());
+        templateSelectButton.addActionListener(e -> {
+            try {
+                toTemplateSelect();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
 
         JButton leaderboardButton = new JButton("Leaderboard");
         leaderboardButton.setFont(new Font("Arial", Font.PLAIN, 20));
@@ -54,7 +60,7 @@ public class MainMenuView extends Menu {
     /**
      * This method directs the user to the Template Select Menu
      */
-    private void toTemplateSelect(){
+    private void toTemplateSelect() throws SQLException {
         frame.getContentPane().removeAll();
         TemplateSelectMenuView templateSelect = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
         templateSelect.display();
