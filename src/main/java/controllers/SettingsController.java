@@ -30,7 +30,6 @@ public class SettingsController implements SettingsControllerI {
      *
      * @param settings The desired settings.
      */
-    @Override
     public void setSettings(SettingsI settings) throws SQLException {
         setAccountSettings.setBoolean(1, settings.getStopwatchIsEnabled());
     }
@@ -42,8 +41,47 @@ public class SettingsController implements SettingsControllerI {
      * constructor of this object.
      * @throws SQLException If something goes wrong with the database connection.
      */
-    @Override
     public SettingsI getSettings() throws SQLException {
         return new Settings(false);
+    }
+
+    /**
+     * Gets if the stopwatch is enabled.
+     *
+     * @return True if the stopwatch is enabled.
+     */
+    @Override
+    public boolean getStopwatchIsEnabled() {
+        return false;
+    }
+
+    /**
+     * Sets if the stopwatch is enabled.
+     *
+     * @param stopwatchIsEnabled True if the stopwatch is enabled.
+     */
+    @Override
+    public void setStopwatchIsEnabled(boolean stopwatchIsEnabled) {
+
+    }
+
+    /**
+     * Gets if music is enabled.
+     *
+     * @return True if music is enabled.
+     */
+    @Override
+    public boolean getMusicIsEnabled() {
+        return false;
+    }
+
+    /**
+     * Sets if music is enabled.
+     *
+     * @param musicIsEnabled True if music is enabled.
+     */
+    @Override
+    public void setMusicIsEnabled(boolean musicIsEnabled) {
+
     }
 }
