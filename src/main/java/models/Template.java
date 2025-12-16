@@ -36,14 +36,14 @@ public class Template implements TemplateI {
      * @return the height of the cells array
      */
     public int getHeight() {
-        return cells.length;
+        return cells.length > 0 ? cells[0].length : 0;
     }
 
     /**
      * @return the width of the cells array
      */
     public int getWidth() {
-        return cells.length > 0 ? cells[0].length : 0;
+        return cells.length;
     }
 
     public String getName() {
