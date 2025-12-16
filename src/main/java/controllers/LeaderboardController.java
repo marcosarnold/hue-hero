@@ -52,7 +52,6 @@ public class LeaderboardController implements LeaderboardControllerI {
 
         ResultSet numUsersWithFinishedTemplates = getNumUsersWithFinishedTemplates.executeQuery();
         numUsersWithFinishedTemplates.next();
-        // TODO handle case where no users have completed templates
         AccountI[] leaderboard = new AccountI[numUsersWithFinishedTemplates.getInt(1)];
 
         int currentLeaderboardEntries = 0;

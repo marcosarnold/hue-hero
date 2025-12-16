@@ -58,4 +58,68 @@ public class LeaderboardControllerTest {
 
         Assertions.assertEquals(100 * 2 + 100 * 2, testUser.getScore());
     }
+
+    @Test
+    void testGetCurrentLeaderboardNoEntries() throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(
+                "CREATE TABLE usertemplatebackup " +
+                        "LIKE usertemplate;"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "CREATE TABLE templatebackup " +
+                        "LIKE template;"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "INSERT INTO templatebackup " +
+                        "SELECT * FROM template;"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "INSERT INTO usertemplatebackup " +
+                        "SELECT * FROM usertemplate;"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "DELETE FROM usertemplate;"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "DELETE FROM template;"
+        );
+        statement.executeUpdate();
+
+        LeaderboardController leaderboardController = new LeaderboardController(connection);
+        AccountI[] leaderboard = leaderboardController.getCurrentLeaderboard();
+
+        Assertions.assertEquals(0, leaderboard.length);
+
+        statement = connection.prepareStatement(
+                "INSERT INTO template " +
+                        "SELECT * FROM templatebackup;"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "INSERT INTO usertemplate " +
+                        "SELECT * FROM usertemplatebackup;"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "DROP TABLE templatebackup;"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "DROP TABLE usertemplatebackup;"
+        );
+        statement.executeUpdate();
+    }
 }
