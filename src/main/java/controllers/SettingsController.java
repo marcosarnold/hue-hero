@@ -33,4 +33,16 @@ public class SettingsController implements SettingsControllerI {
     public void setSettings(SettingsI settings) throws SQLException {
         setAccountSettings.setBoolean(1, settings.getStopwatchIsEnabled());
     }
+
+    /**
+     * Get this user's settings.
+     *
+     * @return A settings object representing the current settings for the user whose account was passed into the
+     * constructor of this object.
+     * @throws SQLException If something goes wrong with the database connection.
+     */
+    @Override
+    public SettingsI getSettings() throws SQLException {
+        return null;
+    }
 }
