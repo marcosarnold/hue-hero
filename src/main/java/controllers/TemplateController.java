@@ -9,12 +9,26 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+/**
+ * The template controller. Acts as an interface between the template view on the frontend and the template and user
+ * data on the backend.
+ *
+ * <p>TemplateControllers are specific to a particular user and a particular template that user is working on.
+ */
 public class TemplateController implements TemplateControllerI {
     private final TemplateI template;
     private final PreparedStatement setUserTemplateCell;
     private final PreparedStatement getUserTemplateCell;
     private final PreparedStatement insertUserTemplateCell;
 
+    /**
+     * Creates a new TemplateController.
+     * @param connection The connection to the database.
+     * @param template The template this controller is for.
+     * @param account The user this template fill is associated with.
+     * @throws SQLException If something goes wrong with the connection to the database. This method prepares some
+     *                      statements that other methods in this class use, so that's why it accesses the database.
+     */
     public TemplateController(Connection connection, TemplateI template, AccountI account) throws SQLException {
         this.template = template;
         setUserTemplateCell = connection.prepareStatement(
@@ -71,6 +85,7 @@ public class TemplateController implements TemplateControllerI {
      * Calculate the score for this template in its current state.
      *
      * @param stopwatchController The stopwatch controller for this template
+     * @param usedAutofill True if the user used the autofill function to fill this template.
      * @return The score for this template.
      */
     @Override
@@ -93,6 +108,7 @@ public class TemplateController implements TemplateControllerI {
      * <p>This method will call stopwatchController.closeStopwatch() for you.
      *
      * @param stopwatchController The stopwatch controller for the current template.
+     * @param usedAutofill True if the user used the autofill function to fill this template.
      */
     @Override
     public void closeTemplate(StopwatchControllerI stopwatchController, boolean usedAutofill) throws SQLException {
