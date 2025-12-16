@@ -110,7 +110,7 @@ public class ConnectionFactory {
                         "x int(3) not null, " +
                         "y int(3) not null, " +
                         "PRIMARY KEY(x, y, tname), " +
-                        "FOREIGN KEY(tname) REFERENCES template(name));"
+                        "FOREIGN KEY(tname) REFERENCES template(name) ON UPDATE CASCADE ON DELETE CASCADE);"
         );
         statement.executeUpdate();
 
@@ -119,7 +119,7 @@ public class ConnectionFactory {
                 "CREATE TABLE IF NOT EXISTS settings(" +
                         "showstopwatch bool not null, " +
                         "username varchar(32) not null, " +
-                        "FOREIGN KEY(username) REFERENCES account(username), " +
+                        "FOREIGN KEY(username) REFERENCES account(username) ON UPDATE CASCADE ON DELETE CASCADE, " +
                         "UNIQUE(username));"
         );
         statement.executeUpdate();
@@ -131,8 +131,8 @@ public class ConnectionFactory {
                         "tname varchar(32) not null, " +
                         "inprogress bool not null, " +
                         "stopwatch int(5) not null, " +
-                        "FOREIGN KEY(username) REFERENCES account(username), " +
-                        "FOREIGN KEY(tname) REFERENCES template(name), " +
+                        "FOREIGN KEY(username) REFERENCES account(username) ON UPDATE CASCADE ON DELETE CASCADE, " +
+                        "FOREIGN KEY(tname) REFERENCES template(name) ON UPDATE CASCADE ON DELETE CASCADE, " +
                         "UNIQUE(username, tname));"
         );
         statement.executeUpdate();
@@ -145,9 +145,9 @@ public class ConnectionFactory {
                         "username varchar(32) not null, " +
                         "tname varchar(32) not null, " +
                         "isfilled bool not null, " +
-                        "FOREIGN KEY(x, y, tname) REFERENCES cell(x, y, tname), " +
-                        "FOREIGN KEY(username, tname) REFERENCES usertemplate(username, tname), " +
-                        "FOREIGN KEY(tname) REFERENCES template(name), " +
+                        "FOREIGN KEY(x, y, tname) REFERENCES cell(x, y, tname) ON UPDATE CASCADE ON DELETE CASCADE, " +
+                        "FOREIGN KEY(username, tname) REFERENCES usertemplate(username, tname) ON UPDATE CASCADE ON DELETE CASCADE, " +
+                        "FOREIGN KEY(tname) REFERENCES template(name) ON UPDATE CASCADE ON DELETE CASCADE, " +
                         "UNIQUE(x, y, username, tname));"
         );
         statement.executeUpdate();
