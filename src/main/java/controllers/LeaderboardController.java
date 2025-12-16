@@ -12,7 +12,8 @@ import java.util.Arrays;
 // TODO javadoc & tests
 
 /**
- * The controller for the leaderboard.
+ * The leaderboard controller. Acts as the interface between the leaderboard view on the frontend and the relevant user
+ * data on the backend.
  */
 public class LeaderboardController implements LeaderboardControllerI {
     private final PreparedStatement getTemplateProgresses;

@@ -9,7 +9,10 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 /**
- * The settings controller.
+ * The settings controller. Acts as an interface between the settings menu on the frontend and the user's account on the
+ * backend.
+ *
+ * <p>SettingsController objects are specific to a particular user.
  */
 public class SettingsController implements SettingsControllerI {
     AccountI account;

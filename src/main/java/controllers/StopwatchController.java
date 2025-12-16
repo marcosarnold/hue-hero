@@ -9,7 +9,11 @@ import java.sql.SQLException;
 import java.time.Instant;
 
 /**
- * The controller for the stopwatch.
+ * The stopwatch controller. Acts as an interface between the stopwatch component of the template view on the frontend
+ * and the user data on the backend, as well as doing some math to keep track of when the stopwatch should stop and
+ * start.
+ *
+ * <p>StopwatchControllers are specific to a particular user and a particular template that that user is working on.
  */
 public class StopwatchController implements StopwatchControllerI {
     private int cumulativeSecondsOnStopwatch;
