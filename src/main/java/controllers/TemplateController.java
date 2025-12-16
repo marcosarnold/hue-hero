@@ -109,6 +109,7 @@ public class TemplateController implements TemplateControllerI {
      *
      * @param stopwatchController The stopwatch controller for the current template.
      * @param usedAutofill True if the user used the autofill function to fill this template.
+     * @throws SQLException If something strange happens with the connection to the database.
      */
     @Override
     public void closeTemplate(StopwatchControllerI stopwatchController, boolean usedAutofill) throws SQLException {
