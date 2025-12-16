@@ -70,8 +70,8 @@ public class LeaderboardController implements LeaderboardControllerI {
 
                 if (!isAlreadyInLeaderboard) {
                     leaderboard[currentLeaderboardEntries] = new Account(result.getString("username"));
-                    currentLeaderboardEntries++;
                     leaderboard[currentLeaderboardEntries].setScore(scoreForThisTemplate);
+                    currentLeaderboardEntries++;
                 }
             }
         }
