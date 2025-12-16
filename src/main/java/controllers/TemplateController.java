@@ -74,7 +74,7 @@ public class TemplateController implements TemplateControllerI {
      * @return The score for this template.
      */
     @Override
-    public int calculateScore(StopwatchControllerI stopwatchController) {
+    public int calculateScore(StopwatchControllerI stopwatchController, boolean usedAutofill) {
         int score = 0;
         for (int x = 0; x < this.template.getWidth(); x++) {
             for (int y = 0; y < this.template.getHeight(); y++) {
@@ -95,7 +95,7 @@ public class TemplateController implements TemplateControllerI {
      * @param stopwatchController The stopwatch controller for the current template.
      */
     @Override
-    public void closeTemplate(StopwatchControllerI stopwatchController) throws SQLException {
+    public void closeTemplate(StopwatchControllerI stopwatchController, boolean usedAutofill) throws SQLException {
         stopwatchController.closeStopwatch();
 
         for (int x = 0; x < this.template.getWidth(); x++) {
