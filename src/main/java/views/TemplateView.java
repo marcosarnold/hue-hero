@@ -93,13 +93,11 @@ public class TemplateView extends Menu {
                     }
                     System.out.println(Arrays.toString(zoom[i]));
                 }
-                panel.setVisible(false);
-                JPanel panelNew = new JPanel();
-                addKeyBindings(panelNew);
-                panelNew.setLayout(new GridLayout(viewRows, viewCols));
-                panelNew.setBounds(100, 75, 300, 300);
-                displayCells(zoom, colors, panelNew);
-                frame.add(panelNew);
+                panel.removeAll();
+                panel.setLayout(new GridLayout(viewRows, viewCols));
+                displayCells(zoom, colors, panel);
+                panel.revalidate();
+                panel.repaint();
             }
         });
 
@@ -117,13 +115,11 @@ public class TemplateView extends Menu {
                     }
                     System.out.println(Arrays.toString(zoom[i]));
                 }
-                panel.setVisible(false);
-                JPanel panelNew = new JPanel();
-                addKeyBindings(panelNew);
-                panelNew.setLayout(new GridLayout(viewRows, viewCols));
-                panelNew.setBounds(100, 75, 300, 300);
-                displayCells(zoom, colors, panelNew);
-                frame.add(panelNew);
+                panel.removeAll();
+                panel.setLayout(new GridLayout(viewRows, viewCols));
+                displayCells(zoom, colors, panel);
+                panel.revalidate();
+                panel.repaint();
             }
         });
 
@@ -141,13 +137,11 @@ public class TemplateView extends Menu {
                     }
                     System.out.println(Arrays.toString(zoom[i]));
                 }
-                panel.setVisible(false);
-                JPanel panelNew = new JPanel();
-                addKeyBindings(panelNew);
-                panelNew.setLayout(new GridLayout(viewRows, viewCols));
-                panelNew.setBounds(100, 75, 300, 300);
-                displayCells(zoom, colors, panelNew);
-                frame.add(panelNew);
+                panel.removeAll();
+                panel.setLayout(new GridLayout(viewRows, viewCols));
+                displayCells(zoom, colors, panel);
+                panel.revalidate();
+                panel.repaint();
             }
         });
 
@@ -165,13 +159,11 @@ public class TemplateView extends Menu {
                     }
                     System.out.println(Arrays.toString(zoom[i]));
                 }
-                panel.setVisible(false);
-                JPanel panelNew = new JPanel();
-                addKeyBindings(panelNew);
-                panelNew.setLayout(new GridLayout(viewRows, viewCols));
-                panelNew.setBounds(100, 75, 300, 300);
-                displayCells(zoom, colors, panelNew);
-                frame.add(panelNew);
+                panel.removeAll();
+                panel.setLayout(new GridLayout(viewRows, viewCols));
+                displayCells(zoom, colors, panel);
+                panel.revalidate();
+                panel.repaint();
             }
         });
     }
@@ -274,7 +266,7 @@ public class TemplateView extends Menu {
 
                 final int x = i;
                 final int y = j;
-                if (theseCells[i][j].isFilled()) {
+                if (theseCells[i][j].isFilled() && theseCells.length * theseCells[0].length == zoom.length * zoom[0].length) {
                     cellPanel.setBackground(theseCells[i][j].getColor());
                     number.setVisible(false);
                     theseCells[x][y].fill();
@@ -429,11 +421,11 @@ public class TemplateView extends Menu {
 
     private void zoomIn() {
         System.out.println("i");
-        if (viewRows <= 2 || viewCols <= 2) {
+        if (viewRows <= 1 || viewCols <= 1) {
             return;
         }
-        viewRows = Math.max(2, viewRows / 2);
-        viewCols = Math.max(2, viewCols / 2);
+        viewRows = Math.max(1, viewRows / 2);
+        viewCols = Math.max(1, viewCols / 2);
         offset();
         zoom = new Cell[viewRows][viewCols];
         for (int i = 0; i < viewRows; i++) {
