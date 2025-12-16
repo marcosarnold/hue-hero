@@ -17,7 +17,7 @@ import java.util.Arrays;
  */
 public class LeaderboardController implements LeaderboardControllerI {
     private final PreparedStatement getTemplateProgresses;
-    private final PreparedStatement getNumUsersWithProgress;
+    private final PreparedStatement getNumUsersWithFinishedTemplates;
 
     /**
      * Creates a new LeaderboardController.
@@ -32,10 +32,10 @@ public class LeaderboardController implements LeaderboardControllerI {
                         "FROM usertemplate JOIN template " +
                         "ON tname = name;"
         );
-        getNumUsersWithProgress = connection.prepareStatement(
+        getNumUsersWithFinishedTemplates = connection.prepareStatement(
                 "SELECT COUNT(DISTINCT username) " +
                         "FROM usertemplate JOIN template " +
-                        "ON name = tname AND inprogress = 1;"
+                        "ON name = tname AND inprogress = 0;"
         );
     }
 
@@ -49,17 +49,21 @@ public class LeaderboardController implements LeaderboardControllerI {
     @Override
     public AccountI[] getCurrentLeaderboard() throws SQLException {
         ResultSet result = getTemplateProgresses.executeQuery();
-        AccountI[] leaderboard = new AccountI[getNumUsersWithProgress.executeQuery().getInt(1)];
+
+        ResultSet numUsersWithFinishedTemplates = getNumUsersWithFinishedTemplates.executeQuery();
+        numUsersWithFinishedTemplates.next();
+        AccountI[] leaderboard = new AccountI[numUsersWithFinishedTemplates.getInt(1)];
+
         int currentLeaderboardEntries = 0;
 
         while (result.next()) {
             if (!result.getBoolean("inprogress")) {
-                int scoreForthisTemplate = (result.getInt("height") * 100) + (result.getInt("width") * 100);
+                int scoreForThisTemplate = (result.getInt("height") * 100) + (result.getInt("width") * 100);
                 boolean isAlreadyInLeaderboard = false;
 
                 for (int i = 0; i < currentLeaderboardEntries; i++) {
                     if (leaderboard[i].getUsername().equals(result.getString("username"))) {
-                        leaderboard[i].setScore(leaderboard[i].getScore() + scoreForthisTemplate);
+                        leaderboard[i].setScore(leaderboard[i].getScore() + scoreForThisTemplate);
                         isAlreadyInLeaderboard = true;
                     }
                 }
@@ -67,7 +71,7 @@ public class LeaderboardController implements LeaderboardControllerI {
                 if (!isAlreadyInLeaderboard) {
                     leaderboard[currentLeaderboardEntries] = new Account(result.getString("username"));
                     currentLeaderboardEntries++;
-                    leaderboard[currentLeaderboardEntries].setScore(scoreForthisTemplate);
+                    leaderboard[currentLeaderboardEntries].setScore(scoreForThisTemplate);
                 }
             }
         }
