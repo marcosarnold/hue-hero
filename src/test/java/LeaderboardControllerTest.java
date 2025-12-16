@@ -22,6 +22,8 @@ public class LeaderboardControllerTest {
     @BeforeEach
     void setUp() throws SQLException {
         this.connection = ConnectionFactory.getConnection();
+        // This won't do anything if the tables already exist
+        ConnectionFactory.createTables(connection);
     }
 
     @Test

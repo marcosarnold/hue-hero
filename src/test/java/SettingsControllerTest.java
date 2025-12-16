@@ -13,6 +13,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+
 public class SettingsControllerTest {
     private Connection connection;
 
@@ -20,6 +21,8 @@ public class SettingsControllerTest {
     @BeforeEach
     void setUp() throws SQLException {
         this.connection = ConnectionFactory.getConnection();
+        // This won't do anything if the tables already exist
+        ConnectionFactory.createTables(connection);
     }
 
     @Test
