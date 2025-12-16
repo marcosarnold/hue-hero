@@ -313,6 +313,11 @@ public class TemplateView extends Menu {
         for(Color c:colors){
             int num = colorToNumber.get(c);
             JRadioButton colorSelector = new CircleRadioButton(c, num);
+            InputMap im = colorSelector.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+            im.put(KeyStroke.getKeyStroke("RIGHT"), "none");
+            im.put(KeyStroke.getKeyStroke("LEFT"), "none");
+            im.put(KeyStroke.getKeyStroke("UP"), "none");
+            im.put(KeyStroke.getKeyStroke("DOWN"), "none");
             colorSelector.setOpaque(false);
             colorSelector.setFocusPainted(false);
             colorSelector.setPreferredSize(new Dimension(60,60));
@@ -343,6 +348,7 @@ public class TemplateView extends Menu {
             this.number = number;
             setHorizontalAlignment(SwingConstants.CENTER);
             setVerticalAlignment(SwingConstants.CENTER);
+
         }
 
         /**
