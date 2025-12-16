@@ -27,6 +27,12 @@ public class LeaderboardControllerTest {
     @Test
     void testGetCurrentLeaderboard() throws SQLException {
         PreparedStatement statement = connection.prepareStatement(
+                "REPLACE INTO account(username) " +
+                        "VALUES('test user');"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
                 "REPLACE INTO template(name, height, width, difficulty) " +
                         "VALUES('little baby test template', 2, 2, 1);"
         );
