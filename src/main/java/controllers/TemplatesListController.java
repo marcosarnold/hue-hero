@@ -47,7 +47,7 @@ public class TemplatesListController implements TemplatesListControllerI {
                     result.getInt("colorg"),
                     result.getInt("colorb")
             );
-            cells[result.getInt("x")][result.getInt("y")] = new Cell(result.getInt("number"), color);
+            cells[result.getInt("y")][result.getInt("x")] = new Cell(result.getInt("number"), color);
         }
 
         return cells;
