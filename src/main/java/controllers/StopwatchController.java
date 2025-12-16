@@ -8,6 +8,9 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.Instant;
 
+/**
+ * The controller for the stopwatch.
+ */
 public class StopwatchController implements StopwatchControllerI {
     private int cumulativeSecondsOnStopwatch;
     private int cumulativeSecondsSinceUserWasActive;
@@ -15,6 +18,15 @@ public class StopwatchController implements StopwatchControllerI {
     private boolean userIsInactive;
     private final PreparedStatement setStopwatch;
 
+    /**
+     * Creates a new StopwatchController.
+     * @param connection The connection to the database.
+     * @param account The user account this stopwatch is associated with.
+     * @param template The template this stopwatch is associated with.
+     * @throws SQLException If something goes wrong with the connection to the database. This method creates some
+     *                      prepared statements that other methods in this class use, so that's why it accesses the
+     *                      database.
+     */
     public StopwatchController(Connection connection, AccountI account, TemplateI template) throws SQLException {
         this.cumulativeSecondsOnStopwatch = 0;
         this.timeOfLastStopwatchUpdate = Instant.now().getEpochSecond();
@@ -61,7 +73,7 @@ public class StopwatchController implements StopwatchControllerI {
     /**
      * Sets if the user is inactive now. Used to pause the stopwatch if the user has clicked away from the window.
      *
-     * @param userIsInactive
+    * @param userIsInactive True if the user is inactive now.
      */
     @Override
     public void setUserIsInactive(boolean userIsInactive) {
@@ -71,6 +83,7 @@ public class StopwatchController implements StopwatchControllerI {
     /**
      * Closes the stopwatch when the user exits the program or the template. Flushes the current stopwatch time to the
      * database, so it's very important that this is called every time the stopwatch is closed.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
     @Override
     public void closeStopwatch() throws SQLException {
