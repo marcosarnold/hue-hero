@@ -98,8 +98,8 @@ public class TemplateController implements TemplateControllerI {
     public void closeTemplate(StopwatchControllerI stopwatchController, boolean usedAutofill) throws SQLException {
         stopwatchController.closeStopwatch();
 
-        for (int x = 0; x < this.template.getHeight(); x++) {
-            for (int y = 0; y < this.template.getWidth(); y++) {
+        for (int x = 0; x < this.template.getWidth(); x++) {
+            for (int y = 0; y < this.template.getHeight(); y++) {
                 this.getUserTemplateCell.setInt(1, x);
                 this.getUserTemplateCell.setInt(2, y);
                 ResultSet getUserTemplateCellResult = getUserTemplateCell.executeQuery();
