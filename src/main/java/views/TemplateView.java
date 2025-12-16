@@ -7,13 +7,14 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 
 /**
  * This class creates a template view using java swing.
  */
-public class TemplateView extends Menu {
+public class TemplateView extends Menu implements KeyListener {
     private Template template;
     private Color selectedColor;
     private JLabel stopwatchLabel;
@@ -24,7 +25,7 @@ public class TemplateView extends Menu {
     private int zoomFactor = 1;
     private HashSet<Color> colors;
     private JPanel panel;
-
+    private Cell[][] zoom;
     /**
      * Constructor for the TemplateView class
      */
@@ -63,6 +64,8 @@ public class TemplateView extends Menu {
             }
         });
     }
+
+
 
     /**
      * This method creates a stopwatch and displays it to the user
@@ -208,6 +211,22 @@ public class TemplateView extends Menu {
         }
         frame.add(colorButtons, BorderLayout.SOUTH);
     }
+
+    @Override
+    public void keyTyped(KeyEvent e) {
+        System.out.println(e.getKeyCode());
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        System.out.println(e);
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        System.out.println(e);
+    }
+
     /**
      * This class inherits JRadioButton and allows the GUI to display the
      * radio buttons as circles with the corresponding number and color inside
@@ -284,24 +303,52 @@ public class TemplateView extends Menu {
 
     private void zoomOut() {
         System.out.println("o");
-//        Cell[][] zoomOut = new Cell[cells.length/2][cells[0].length/2];
-//        for(int i = 0; i < cells.length; i++) {
-//            for(int j = 0; j < cells[0].length; j++) {
-//                zoomOut[i][j] =
-//            }
-//        }
-//        displayCells(zoomOut);
+        if (zoomFactor == 1) {
+            zoom = cells;
+        }
+        if (zoom.length < cells.length && zoom[0].length < cells[0].length) {
+            int prevLen = zoom.length;
+            int prevH = zoom[0].length;
+            zoom = new Cell[zoom.length * 2][zoom[0].length * 2];
+            for (int i = 0; i < prevLen * 2; i++) {
+                for (int j = 0; j < prevH * 2; j++) {
+                    zoom[i][j] = cells[i][j];
+                }
+                System.out.println(Arrays.toString(zoom[i]));
+            }
+            zoomFactor--;
+        }
+        panel.setVisible(false);
+        JPanel panelNew = new JPanel();
+        panelNew.setLayout(new GridLayout(zoom.length, zoom[0].length));
+        panelNew.setBounds(100, 75, 300, 300);
+        displayCells(zoom, colors, panelNew);
+        frame.add(panelNew);
     }
 
     private void zoomIn() {
         System.out.println("i");
-        Cell[][] zoomOut = new Cell[cells.length/2][cells[0].length/2];
-        for(int i = 0; i < cells.length/2; i++) {
-            for(int j = 0; j < cells[0].length/2; j++) {
-                zoomOut[i][j] = cells[i][j];
-            }
+        if (zoomFactor == 1) {
+            zoom = cells;
         }
-        displayCells(zoomOut, colors, panel);
+        if (zoom.length != 1 && zoom[0].length != 1) {
+            int prevLen = zoom.length;
+            int prevH = zoom[0].length;
+            zoom = new Cell[zoom.length / 2][zoom[0].length / 2];
+            for (int i = 0; i < prevLen / 2; i++) {
+                for (int j = 0; j < prevH / 2; j++) {
+                    zoom[i][j] = cells[i][j];
+                }
+                System.out.println(Arrays.toString(zoom[i]));
+            }
+            zoomFactor++;
+        }
+        panel.setVisible(false);
+        JPanel panelNew = new JPanel();
+        panelNew.setLayout(new GridLayout(zoom.length, zoom[0].length));
+        panelNew.setBounds(100, 75, 300, 300);
+        displayCells(zoom, colors, panelNew);
+        frame.add(panelNew);
     }
 
     /**
