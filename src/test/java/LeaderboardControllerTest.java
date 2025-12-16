@@ -1,0 +1,55 @@
+import controllers.ConnectionFactory;
+import controllers.LeaderboardController;
+import models.AccountI;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.Arrays;
+
+public class LeaderboardControllerTest {
+    private Connection connection;
+
+    // This is tested elsewhere, so we assume it works for these tests.
+    @BeforeEach
+    void setUp() throws SQLException {
+        this.connection = ConnectionFactory.getConnection();
+    }
+
+    @Test
+    void testGetCurrentLeaderboard() throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(
+                "INSERT INTO template(name, height, width, difficulty) " +
+                        "VALUES('little baby test template', 2, 2, 1);"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "INSERT INTO usertemplate(username, tname, inprogress, stopwatch) " +
+                        "VALUES('test user', 'little baby test template', 0, 67);"
+        );
+       statement.executeUpdate();
+
+        LeaderboardController leaderboardController = new LeaderboardController(connection);
+        AccountI[] leaderboard = leaderboardController.getCurrentLeaderboard();
+
+        AccountI testUser = null;
+        for (AccountI account: leaderboard) {
+            if (account.getUsername().equals("test user")) {
+                testUser = account;
+            }
+        }
+
+        Assertions.assertNotNull(testUser);
+
+        Assertions.assertEquals(100 * 2 + 100 * 2, testUser.getScore());
+    }
+}
