@@ -16,4 +16,14 @@ public class Settings implements SettingsI {
     public boolean getStopwatchIsEnabled() {
         return stopwatch;
     }
+
+    /**
+     * Get whether music is enabled or not.
+     *
+     * @return True if music is enabled.
+     */
+    @Override
+    public boolean getMusicIsEnabled() {
+        return false;
+    }
 }

@@ -16,4 +16,12 @@ public interface SettingsControllerI {
      * @param settings The desired settings.
      */
     void setSettings(SettingsI settings) throws SQLException;
+
+    /**
+     * Get this user's settings.
+     * @return A settings object representing the current settings for the user whose account was passed into the
+     *         constructor of this object.
+     * @throws SQLException If something goes wrong with the database connection.
+     */
+    SettingsI getSettings() throws SQLException;
 }

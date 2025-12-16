@@ -1,23 +1,39 @@
 package views;
 
+import controllers.TemplatesListController;
 import models.AccountI;
+import models.TemplateI;
 
 import javax.swing.*;
 import java.awt.*;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+/*
+ * This class represents the "Template Select" Menu
+ * Extends the Menu class and provides template options for the user to choose from.
+ */
 public class TemplateSelectMenuView extends Menu {
 
     /**
-     * Constructor for the TemplateSelectMenuView class
+     * This method is a constructor for the Template Select Menu View class
+     * @param frame- the GUI frame to render the template on
+     * @param connection - the connection to the SQL database
+     * @param account - the current account the user is logged in with
+     * @throws SQLException
      */
-    public TemplateSelectMenuView(JFrame frame, Connection connection, AccountI account) {
+    public TemplateSelectMenuView(JFrame frame, Connection connection, AccountI account) throws SQLException {
         super(frame, connection, account);
-        setupUI();  // build specific UI for this menu
+        setupUI(connection);  // build specific UI for this menu
     }
+    /**
+     *  Sets up Java Swing components for the "Template Select" Menu
+     *  Adds the Title, back button, and template options.
+     */
+    private void setupUI(Connection connection) throws SQLException {
+        TemplatesListController controller = new TemplatesListController(connection);
+        TemplateI[] templates = controller.getTemplates();
 
-    private void setupUI(){
         JLabel title = new JLabel("TEMPLATES");
         title.setFont(new Font("Arial", Font.BOLD, 60));
         title.setBounds(50, 10, 400, 150);
@@ -30,48 +46,29 @@ public class TemplateSelectMenuView extends Menu {
         backToSelectButton.addActionListener(e -> toMainMenu());
 
         addSettingsButton();
-
-
-        // Load image
-        ImageIcon original = new ImageIcon("assets/heart.png");
-
-        // Choose size you want (change these)
-        int newW = 150;   // width
-        int newH = 150;   // height
-
-        // Resize icon
-        java.awt.Image scaledImg = original.getImage().getScaledInstance(newW, newH, java.awt.Image.SCALE_SMOOTH);
-        ImageIcon heartImage = new ImageIcon(scaledImg);
-
-        JLabel heartTemplate = new JLabel(heartImage);
-
-        int frameW = frame.getWidth();
-        int frameH = frame.getHeight();
-
-        // Center it
-        int centerX = (frameW - newW) / 2;
-        int centerY = (frameH - newH) / 2;
-
-        // Optional offsets
-        int offsetX = -80;
-        int offsetY = -10;
-
-        heartTemplate.setBounds(centerX + offsetX, centerY + offsetY, newW, newH);
-
-        // Make clickable
-        heartTemplate.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseReleased(java.awt.event.MouseEvent e) {
-                System.out.println("Heart template clicked!");
+        int xbound = 35;
+        int ybound = 200;
+        for (TemplateI template : templates) {
+            String templateName = template.getName().toLowerCase().trim();
+            ImageIcon image = new ImageIcon("assets/" + templateName + ".png");
+            Image scaledImage = image.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
+            ImageIcon scaledIcon = new ImageIcon(scaledImage);
+            JButton templateButton = new JButton(scaledIcon);
+            templateButton.setBounds(xbound, ybound, 100, 100);
+            xbound += 110;
+            if (xbound == 475) {
+                ybound += 150;
+                xbound = 35;
+            }
+            frame.add(templateButton);
+            templateButton.addActionListener(e -> {
                 try {
-                    toTemplate();
+                    toTemplate(template);
                 } catch (SQLException ex) {
                     throw new RuntimeException(ex);
                 }
-            }
-        });
-
-        frame.add(heartTemplate);
+            });
+        }
         frame.repaint();
     }
 
@@ -89,10 +86,10 @@ public class TemplateSelectMenuView extends Menu {
     /**
      * This method directs the user to the Template View
      */
-    private void toTemplate() throws SQLException {
+    private void toTemplate(TemplateI template) throws SQLException {
         frame.getContentPane().removeAll();
-        TemplateView template = new TemplateView(frame, bigConnection, currentAccount);
-        template.display();
+        TemplateView view = new TemplateView(frame, bigConnection, currentAccount, template);
+        view.display();
         frame.revalidate();
         frame.repaint();
     }
@@ -107,7 +104,7 @@ public class TemplateSelectMenuView extends Menu {
         settingsButton.setFocusPainted(false);
 
         settingsButton.addActionListener(e -> {
-            SettingsDialog dialog = new SettingsDialog(frame);
+            SettingsDialog dialog = new SettingsDialog(frame, currentAccount.getUsername());
             dialog.setVisible(true);
         });
 

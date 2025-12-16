@@ -23,7 +23,10 @@ public class SignInMenuView extends Menu {
     private Connection connection;
 
     /**
-     * Constructor for the SignInMenuView class
+     * This method is a constructor for the SignInMenu View class
+     * @param frame- the GUI frame to render the template on
+     * @param connection - the connection to the SQL database
+     * @throws SQLException
      */
     public SignInMenuView(JFrame frame, Connection connection) throws SQLException {
         super(frame, connection, null);

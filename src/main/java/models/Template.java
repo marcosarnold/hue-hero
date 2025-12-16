@@ -24,26 +24,26 @@ public class Template implements TemplateI {
     }
 
     /**
-     * @param row the y position of the cell based off standard 2d array ordering
-     * @param col the x position of the cell based off standard 2d array ordering
+     * @param x the x position of the cell based off standard 2d array ordering
+     * @param y the y position of the cell based off standard 2d array ordering
      * @return the cell's instance
      */
-    public CellI getCell(int row, int col) {
-        return cells[row][col];
+    public CellI getCell(int x, int y) {
+        return cells[x][y];
     }
 
     /**
      * @return the height of the cells array
      */
     public int getHeight() {
-        return cells.length;
+        return cells.length > 0 ? cells[0].length : 0;
     }
 
     /**
      * @return the width of the cells array
      */
     public int getWidth() {
-        return cells.length > 0 ? cells[0].length : 0;
+        return cells.length;
     }
 
     public String getName() {
