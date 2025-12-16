@@ -165,12 +165,6 @@ public class ConnectionFactory {
      * @throws SQLException If something goofy happens with the database connection.
      */
     public static TemplateI createTemplate(Connection connection, BufferedImage inputImage, String name) throws SQLException {
-        ResultSet ids = connection.prepareStatement(
-                "SELECT name " +
-                        "FROM template " +
-                        "ORDER BY name;"
-        ).executeQuery();
-
         GetCellsReturn getCellsReturn = getCells(inputImage);
         Cell[][] cells = getCellsReturn.cells;
 
