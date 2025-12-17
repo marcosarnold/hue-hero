@@ -9,23 +9,20 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
 
-// TODO javadoc & tests
-
 public class LeaderboardController implements LeaderboardControllerI {
     private final PreparedStatement getTemplateProgresses;
     private final PreparedStatement getNumUsersWithProgress;
 
     public LeaderboardController(Connection connection) throws SQLException {
-
         getTemplateProgresses = connection.prepareStatement(
-                "SELECT username,height,width,inprogress,stopwatch " +
+                "SELECT username, height, width, inprogress, stopwatch " +
                         "FROM usertemplate JOIN template " +
                         "ON tname = name;"
         );
         getNumUsersWithProgress = connection.prepareStatement(
                 "SELECT COUNT(DISTINCT username) " +
                         "FROM usertemplate JOIN template " +
-                        "ON name = tname AND inprogress = 1;"
+                        "ON name = tname AND inprogress = 0;"
         );
     }
 
@@ -37,8 +34,12 @@ public class LeaderboardController implements LeaderboardControllerI {
      */
     @Override
     public AccountI[] getCurrentLeaderboard() throws SQLException {
+        ResultSet numResult = getNumUsersWithProgress.executeQuery();
+        numResult.next();
+        int numUsers = numResult.getInt(1);
+
         ResultSet result = getTemplateProgresses.executeQuery();
-        AccountI[] leaderboard = new AccountI[getNumUsersWithProgress.executeQuery().getInt(1)];
+        AccountI[] leaderboard = new AccountI[numUsers];
         int currentLeaderboardEntries = 0;
 
         while (result.next()) {
@@ -50,19 +51,18 @@ public class LeaderboardController implements LeaderboardControllerI {
                     if (leaderboard[i].getUsername().equals(result.getString("username"))) {
                         leaderboard[i].setScore(leaderboard[i].getScore() + scoreForthisTemplate);
                         isAlreadyInLeaderboard = true;
+                        break;
                     }
                 }
 
                 if (!isAlreadyInLeaderboard) {
                     leaderboard[currentLeaderboardEntries] = new Account(result.getString("username"));
-                    currentLeaderboardEntries++;
-                    leaderboard[currentLeaderboardEntries].setScore(scoreForthisTemplate);
+                    leaderboard[currentLeaderboardEntries].setScore(scoreForthisTemplate);  // FIX: Set score BEFORE incrementing
+                    currentLeaderboardEntries++;  // FIX: Increment AFTER setting score
                 }
             }
         }
-
         Arrays.sort(leaderboard);
-
         return leaderboard;
     }
 }
