@@ -3,12 +3,12 @@ package views;
 import javax.swing.*;
 import java.awt.*;
 
-public class InstructionDialog extends JDialog {
+public class InstructionsPanel extends JDialog {
 
     /**
      * Creates and displays the Instructions dialog JPanel.
      */
-    public InstructionDialog(JFrame parent) {
+    public InstructionsPanel(JFrame parent) {
         super(parent, "Instructions", true);
         configureDialog(parent);
 

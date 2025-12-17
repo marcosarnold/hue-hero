@@ -4,9 +4,7 @@ import controllers.SettingsController;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
-import java.sql.SQLOutput;
 import java.util.*;
-import java.util.prefs.Preferences;
 
 import javax.swing.*;
 import javax.swing.Timer;
@@ -464,7 +462,7 @@ public class TemplateView extends Menu {
         instrButton.setBounds(440, 60, 40, 40);
         instrButton.setFocusPainted(false);
         instrButton.addActionListener(e -> {
-            InstructionDialog dialog = new InstructionDialog(frame);
+            InstructionsPanel dialog = new InstructionsPanel(frame);
             dialog.setVisible(true);
         });
         frame.add(instrButton);
