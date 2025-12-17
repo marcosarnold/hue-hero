@@ -1,5 +1,7 @@
 # Hue Hero
 
+[![Java CI with Maven](https://github.com/ColoradoCollege-MathCS/teamA/actions/workflows/maven.yml/badge.svg?branch=main&event=push)](https://github.com/ColoradoCollege-MathCS/teamA/actions/workflows/maven.yml)
+
 Developed by Marcos Arnold, Carolina Ferrer, Flora, and Joshuah Gomez. Team is also known as, "int[] team = {65, 66, 67}; return “team “ + (char)team[0];"!
 
 Hue Hero is a desktop-based color-by-number game designed to provide a calm, creative, and visually engaging puzzle experience.
