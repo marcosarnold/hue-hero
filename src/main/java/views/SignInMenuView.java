@@ -6,7 +6,7 @@ import controllers.UserManagementControllerI;
 import models.AccountI;
 
 import javax.swing.*;
-import java.awt.Font;
+import java.awt.*;
 import java.sql.Connection;
 import java.sql.SQLException;
 
@@ -26,7 +26,7 @@ public class SignInMenuView extends Menu {
      * This method is a constructor for the SignInMenu View class
      * @param frame- the GUI frame to render the template on
      * @param connection - the connection to the SQL database
-     * @throws SQLException
+     * @throws SQLException when an error has occurred in the database
      */
     public SignInMenuView(JFrame frame, Connection connection) throws SQLException {
         super(frame, connection, null);

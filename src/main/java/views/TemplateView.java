@@ -92,6 +92,8 @@ public class TemplateView extends Menu {
 
     private void getUpKey(InputMap inputMap, ActionMap actionMap) {
         inputMap.put(KeyStroke.getKeyStroke("pressed UP"), "UP");
+        inputMap.put(KeyStroke.getKeyStroke("pressed W"), "UP");
+        inputMap.put(KeyStroke.getKeyStroke("pressed K"), "UP");
         actionMap.put("UP", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -105,6 +107,8 @@ public class TemplateView extends Menu {
 
     private void getDownKey(InputMap inputMap, ActionMap actionMap) {
         inputMap.put(KeyStroke.getKeyStroke("pressed DOWN"), "DOWN");
+        inputMap.put(KeyStroke.getKeyStroke("pressed S"), "DOWN");
+        inputMap.put(KeyStroke.getKeyStroke("pressed J"), "DOWN");
         actionMap.put("DOWN", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -118,6 +122,8 @@ public class TemplateView extends Menu {
 
     private void getLeftKey(InputMap inputMap, ActionMap actionMap) {
         inputMap.put(KeyStroke.getKeyStroke("pressed LEFT"), "LEFT");
+        inputMap.put(KeyStroke.getKeyStroke("pressed A"), "LEFT");
+        inputMap.put(KeyStroke.getKeyStroke("pressed H"), "LEFT");
         actionMap.put("LEFT", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -131,6 +137,8 @@ public class TemplateView extends Menu {
 
     private void getRightKey(InputMap inputMap, ActionMap actionMap) {
         inputMap.put(KeyStroke.getKeyStroke("pressed RIGHT"), "RIGHT");
+        inputMap.put(KeyStroke.getKeyStroke("pressed D"), "RIGHT");
+        inputMap.put(KeyStroke.getKeyStroke("pressed L"), "RIGHT");
         actionMap.put("RIGHT", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -209,7 +217,7 @@ public class TemplateView extends Menu {
     };
 
     private void confirmAutofill() {
-        int choice = JOptionPane.showConfirmDialog(frame, "Are you sure you would like to autofill your template?", "DONE", JOptionPane.YES_NO_OPTION);
+        int choice = JOptionPane.showConfirmDialog(frame, "Are you sure you would like to autofill your template?", "Autofill Confirmation", JOptionPane.YES_NO_OPTION);
         if (choice == JOptionPane.YES_OPTION) {
             autofill(colors);
         }
