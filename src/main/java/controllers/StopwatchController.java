@@ -1,45 +1,26 @@
 package controllers;
 
-import models.AccountI;
-import models.TemplateI;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import java.time.Instant;
 
+/**
+ * The stopwatch controller. Acts as an interface between the stopwatch component of the template view on the frontend
+ * and the user data on the backend, as well as doing some math to keep track of when the stopwatch should stop and
+ * start.
+ *
+ * <p>StopwatchControllers are specific to a particular user and a particular template that that user is working on.
+ */
 public class StopwatchController implements StopwatchControllerI {
     private int cumulativeSecondsOnStopwatch;
     private int cumulativeSecondsSinceUserWasActive;
     private long timeOfLastStopwatchUpdate;
     private boolean userIsInactive;
-    private final PreparedStatement setStopwatch;
-    private final PreparedStatement markComplete;
-    private final String templateName;
-    private final String username;
 
-    public StopwatchController(Connection connection, AccountI account, TemplateI template) throws SQLException {
+    /**
+     * Creates a new StopwatchController.
+     */
+    public StopwatchController() {
         this.cumulativeSecondsOnStopwatch = 0;
         this.timeOfLastStopwatchUpdate = Instant.now().getEpochSecond();
-        this.templateName = template.getName();
-        this.username = account.getUsername();
-
-        this.setStopwatch = connection.prepareStatement(
-                "UPDATE usertemplate " +
-                        "SET stopwatch = ? " +
-                        "WHERE tname = ? " +
-                        "AND username = ?;"
-        );
-
-        this.markComplete = connection.prepareStatement(
-                "UPDATE usertemplate " +
-                        "SET inprogress = 0 " +
-                        "WHERE tname = ? " +
-                        "AND username = ?;"
-        );
-
-        setStopwatch.setString(2, template.getName());
-        setStopwatch.setString(3, account.getUsername());
     }
 
     /**
@@ -57,9 +38,18 @@ public class StopwatchController implements StopwatchControllerI {
             return cumulativeSecondsOnStopwatch;
         }
 
-        if (userActivity) {
+        boolean userWasInactive = false;
+
+        if (userIsInactive && userActivity) {
+            userWasInactive = true;
             this.userIsInactive = false;
-        } else {
+        }
+
+        if (userActivity) {
+            this.cumulativeSecondsSinceUserWasActive = 0;
+        }
+
+        if (!userActivity) {
             this.cumulativeSecondsSinceUserWasActive += (int)(Instant.now().getEpochSecond()
                     - this.timeOfLastStopwatchUpdate);
             if (cumulativeSecondsSinceUserWasActive >= 60) {
@@ -67,7 +57,9 @@ public class StopwatchController implements StopwatchControllerI {
             }
         }
 
-        cumulativeSecondsOnStopwatch += (int)(Instant.now().getEpochSecond() - this.timeOfLastStopwatchUpdate);
+        if (!userWasInactive) {
+            cumulativeSecondsOnStopwatch += (int) (Instant.now().getEpochSecond() - this.timeOfLastStopwatchUpdate);
+        }
         this.timeOfLastStopwatchUpdate = Instant.now().getEpochSecond();
         return cumulativeSecondsOnStopwatch;
     }
@@ -75,31 +67,10 @@ public class StopwatchController implements StopwatchControllerI {
     /**
      * Sets if the user is inactive now. Used to pause the stopwatch if the user has clicked away from the window.
      *
-     * @param userIsInactive
+    * @param userIsInactive True if the user is inactive now.
      */
     @Override
     public void setUserIsInactive(boolean userIsInactive) {
         this.userIsInactive = userIsInactive;
-    }
-
-    /**
-     * Closes the stopwatch when the user exits the program or the template. Flushes the current stopwatch time to the
-     * database, so it's very important that this is called every time the stopwatch is closed.
-     */
-    @Override
-    public void closeStopwatch() throws SQLException {
-        this.userIsInactive = true;
-        setStopwatch.setInt(1, cumulativeSecondsOnStopwatch);
-        setStopwatch.executeUpdate();
-    }
-
-    /**
-     * Marks the template as complete in the database.
-     * Should be called when the user finishes the puzzle.
-     */
-    public void markTemplateComplete() throws SQLException {
-        markComplete.setString(1, templateName);
-        markComplete.setString(2, username);
-        markComplete.executeUpdate();
     }
 }

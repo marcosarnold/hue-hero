@@ -12,6 +12,7 @@ public interface TemplatesListControllerI {
     /**
      * Gets all of the templates available.
      * @return A list of all available templates.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
     TemplateI[] getTemplates() throws SQLException;
 }
