@@ -44,7 +44,7 @@ public class StopwatchControllerTest {
         BufferedImage image = ImageIO.read(is);
         TemplateI template = ConnectionFactory.createTemplate(connection, image, "test heart");
 
-        stopwatchController = new StopwatchController(connection, user, template);
+        stopwatchController = new StopwatchController();
     }
 
     @Test

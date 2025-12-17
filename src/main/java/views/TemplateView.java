@@ -92,7 +92,7 @@ public class TemplateView extends Menu {
             player.playSongs(backToSelectButton, frame);
         }
         if (sCtrl.getStopwatchIsEnabled()) {
-            createStopwatch(new StopwatchController(bigConnection, account, template));
+            createStopwatch(new StopwatchController());
         }
     };
 

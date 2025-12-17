@@ -1,11 +1,5 @@
 package controllers;
 
-import models.AccountI;
-import models.TemplateI;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import java.time.Instant;
 
 /**
@@ -20,27 +14,13 @@ public class StopwatchController implements StopwatchControllerI {
     private int cumulativeSecondsSinceUserWasActive;
     private long timeOfLastStopwatchUpdate;
     private boolean userIsInactive;
-    private final PreparedStatement setStopwatch;
 
     /**
      * Creates a new StopwatchController.
-     * @param connection The connection to the database.
-     * @param account The user account this stopwatch is associated with.
-     * @param template The template this stopwatch is associated with.
-     * @throws SQLException If something goes wrong with the connection to the database. This method creates some
-     *                      prepared statements that other methods in this class use, so that's why it accesses the
-     *                      database.
      */
-    public StopwatchController(Connection connection, AccountI account, TemplateI template) throws SQLException {
+    public StopwatchController() {
         this.cumulativeSecondsOnStopwatch = 0;
         this.timeOfLastStopwatchUpdate = Instant.now().getEpochSecond();
-        // TODO remove all connection stuff from this class, it doesn't need it
-        this.setStopwatch = connection.prepareStatement(
-                "REPLACE INTO usertemplate(username, tname, stopwatch) " +
-                        "VALUES(?, ?, ?);"
-        );
-        setStopwatch.setString(2, template.getName());
-        setStopwatch.setString(1, account.getUsername());
     }
 
     /**
