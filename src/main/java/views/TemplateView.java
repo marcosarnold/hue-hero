@@ -51,12 +51,7 @@ public class TemplateView extends Menu {
         setupUI(account);
     }
 
-    /**
-     * This method sets up the user interface for the Template View
-     * @param account - the current account the user has signed in with
-     * @throws SQLException
-     */
-    public void setupUI(AccountI account) throws SQLException {
+    private void setupUI(AccountI account) throws SQLException {
         createButtons();
         addSettingsButton();
         addInstrButton();
@@ -165,12 +160,7 @@ public class TemplateView extends Menu {
         getRightKey(inputMap ,actionMap);
     }
 
-    /**
-     * This method creates a stopwatch and displays it to the user
-     * @param stopwatchController the controller for the stopwatch
-     *                            so it can be saved to the user's score
-     */
-    public void createStopwatch(StopwatchController stopwatchController) {
+    private void createStopwatch(StopwatchController stopwatchController) {
         this.stopwatchController = stopwatchController;
         stopwatchLabel = new JLabel("00:00", SwingConstants.CENTER);
         stopwatchLabel.setFont(new Font("Arial", Font.BOLD, 20));
@@ -188,11 +178,6 @@ public class TemplateView extends Menu {
         });
     };
 
-    /**
-     * This method updates the time shown on the stopwatch to the user, stopping
-     * the time when the template is complete and creating a popup window for the
-     * user to navigate to another menu
-     */
     private void updateStopwatch(){
         int seconds = stopwatchController.getCurrentTime(userActive);
         userActive = false;
@@ -201,6 +186,7 @@ public class TemplateView extends Menu {
             stopwatchTimer.stop();
         }
     }
+
     private void popUpWindow() {
         String[] options = {"Template Selection", "Leaderboard"};
         String message = "";
@@ -222,11 +208,6 @@ public class TemplateView extends Menu {
         }
     };
 
-    /**
-     * This method formats the time for the user to see on the window
-     * @param seconds: the number of seconds that have elapsed
-     * @return a string displaying the elapsed time
-     */
     private String formatTime(int seconds) {
         int mins = seconds / 60;
         int secs = seconds % 60;
@@ -465,6 +446,7 @@ public class TemplateView extends Menu {
         });
         frame.add(settingsButton);
     }
+
     private void addInstrButton() {
         JButton instrButton = new JButton("i");
         instrButton.setFont(new Font("Arial", Font.PLAIN, 18));

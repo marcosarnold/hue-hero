@@ -35,10 +35,6 @@ public class SignInMenuView extends Menu {
 
     }
 
-    /**
-     *  Sets up Java Swing components for the "Sign-In" Menu
-     *  Adds the Title, Username text field, and configures Action Listeners.
-      */
     private void setupUI() {
         // "Hue Hero" JLabel 
         JLabel title = new JLabel("<html>HUE<br>HERO</html>");
@@ -62,9 +58,6 @@ public class SignInMenuView extends Menu {
         nameField.addActionListener(e -> signIn());
     }
 
-    /**
-     * Handles the sign-in process: retrieves or creates an Account via the controller
-     */
     private void signIn(){
         String username = nameField.getText().trim();
 
@@ -87,9 +80,6 @@ public class SignInMenuView extends Menu {
         }
     }
 
-    /**
-     * This method directs the user to the Main Menu View
-     */
     private void toMainMenu(){
         frame.getContentPane().removeAll();
         MainMenuView mainMenu = new MainMenuView(frame, bigConnection, currentAccount);

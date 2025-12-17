@@ -25,11 +25,8 @@ public class MainMenuView extends Menu {
         super(frame, connection, account);
         setupUI();
     }
-    /**
-     *  Sets up Java Swing components for the "Main" Menu
-     *  Adds the Title, template select option, and leaderboard option.
-     */
-    public void setupUI() {
+
+    private void setupUI() {
         JLabel title = new JLabel("MAIN MENU");
         title.setFont(new Font("Arial", Font.BOLD, 60));
         title.setBounds(50, 10, 400, 150);
@@ -57,9 +54,6 @@ public class MainMenuView extends Menu {
         addSettingsButton();
     }
 
-    /**
-     * This method directs the user to the Template Select Menu
-     */
     private void toTemplateSelect() throws SQLException {
         frame.getContentPane().removeAll();
         TemplateSelectMenuView templateSelect = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
@@ -68,9 +62,6 @@ public class MainMenuView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * This method directs the user to the Leaderboard View
-     */
     private void toLeaderboard(){
         frame.getContentPane().removeAll();
         LeaderBoardView leaderboard = new LeaderBoardView(frame, bigConnection, currentAccount, SourceView.MAIN_MENU);
@@ -79,9 +70,6 @@ public class MainMenuView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * Adds a small settings button to the top right corner
-     */
     private void addSettingsButton(){
         JButton settingsButton = new JButton("⚙");
         settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));

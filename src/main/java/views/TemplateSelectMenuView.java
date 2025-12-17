@@ -28,10 +28,7 @@ public class TemplateSelectMenuView extends Menu {
         super(frame, connection, account);
         setupUI(connection);  // build specific UI for this menu
     }
-    /**
-     *  Sets up Java Swing components for the "Template Select" Menu
-     *  Adds the Title, back button, and template options.
-     */
+
     private void setupUI(Connection connection) throws SQLException {
         TemplatesListController controller = new TemplatesListController(connection);
         TemplateI[] templates = controller.getTemplates();
@@ -62,13 +59,6 @@ public class TemplateSelectMenuView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * Creates a single template tile panel with icon and difficulty badge.
-     *
-     * @param template The template object to display
-     * @param green The background color for the tile panel
-     * @return A JPanel representing one template tile
-     */
     private JPanel createTemplateTile(TemplateI template, Color green) {
         // Load icon
         String templateName = template.getName().toLowerCase().trim();
@@ -128,11 +118,6 @@ public class TemplateSelectMenuView extends Menu {
         return templateTile;
     }
 
-    /**
-     * Adds a scrollable panel containing all template tiles.
-     *
-     * @param templates Array of templates to display
-     */
     private void addTemplateScrollPane(TemplateI[] templates) {
         Color bgGreen = new Color(180, 142, 174);
 
@@ -175,12 +160,6 @@ public class TemplateSelectMenuView extends Menu {
         frame.add(scrollPane);
     }
 
-    /**
-     * Maps TemplateDifficulty to a specific color for the badge.
-     *
-     * @param difficulty The template difficulty
-     * @return Color associated with the difficulty
-     */
     private Color getDifficultyColor(TemplateDifficulty difficulty) {
         switch (difficulty) {
             case EASY:
@@ -194,9 +173,6 @@ public class TemplateSelectMenuView extends Menu {
         }
     }
 
-    /**
-     * This method directs the user to the Main Menu View
-     */
     private void toMainMenu(){
         frame.getContentPane().removeAll();
         MainMenuView mainMenuView = new MainMenuView(frame, bigConnection, currentAccount);
@@ -205,9 +181,6 @@ public class TemplateSelectMenuView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * This method directs the user to the Template View
-     */
     private void toTemplate(TemplateI template) throws SQLException {
         frame.getContentPane().removeAll();
         TemplateView view = new TemplateView(frame, bigConnection, currentAccount, template);
@@ -216,9 +189,6 @@ public class TemplateSelectMenuView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * Adds a small settings button to the top right corner
-     */
     private void addSettingsButton() {
         JButton settingsButton = new JButton("⚙");
         settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
