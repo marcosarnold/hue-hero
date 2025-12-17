@@ -1,4 +1,5 @@
 package views;
+import controllers.MusicPlayer;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
@@ -31,7 +32,7 @@ public class TemplateView extends Menu {
     private int viewRows;
     private int viewCols;
     private boolean autofilled;
-
+    private JButton backToSelectButton;
     /**
      * This method is a constructor for the Template View class
      * @param frame- the GUI frame to render the template on
@@ -83,6 +84,8 @@ public class TemplateView extends Menu {
             }
         });
         addKeyBindings(panel);
+        MusicPlayer player = new MusicPlayer("assets/music", bigConnection, account);
+        player.playSongs(backToSelectButton, frame);
     };
 
     private void getUpKey(InputMap inputMap, ActionMap actionMap) {
@@ -391,7 +394,7 @@ public class TemplateView extends Menu {
      */
     public void createButtons(){
         //navigation to template selection
-        JButton backToSelectButton = new JButton("Back");
+        backToSelectButton = new JButton("Back");
         backToSelectButton.setBounds(10, 10, 100, 25);
         backToSelectButton.addActionListener(e -> {
             try {
@@ -493,7 +496,6 @@ public class TemplateView extends Menu {
         }
         refreshPanel();
     }
-
 
     private void zoomIn() {
         if (viewRows <= 1 || viewCols <= 1) {
