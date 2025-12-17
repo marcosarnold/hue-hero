@@ -1,5 +1,6 @@
 package views;
 import controllers.MusicPlayer;
+import controllers.SettingsController;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
@@ -33,6 +34,7 @@ public class TemplateView extends Menu {
     private int viewCols;
     private boolean autofilled;
     private JButton backToSelectButton;
+
     /**
      * This method is a constructor for the Template View class
      * @param frame- the GUI frame to render the template on
@@ -84,8 +86,11 @@ public class TemplateView extends Menu {
             }
         });
         addKeyBindings(panel);
-        MusicPlayer player = new MusicPlayer("assets/music", bigConnection, account);
-        player.playSongs(backToSelectButton, frame);
+        SettingsController sCtrl = new SettingsController(bigConnection, account);
+        if (sCtrl.getMusicIsEnabled()) {
+            MusicPlayer player = new MusicPlayer("assets/music", bigConnection, account);
+            player.playSongs(backToSelectButton, frame);
+        }
     };
 
     private void getUpKey(InputMap inputMap, ActionMap actionMap) {
@@ -414,7 +419,7 @@ public class TemplateView extends Menu {
         frame.add(zoomOut);
         JButton autofill = new JButton("Autofill");
         autofill.setBounds(10, 45, 100, 25);
-        autofill.addActionListener(e -> af(colors));
+        autofill.addActionListener(e -> autofill(colors));
         frame.add(autofill);
     }
 
@@ -518,12 +523,12 @@ public class TemplateView extends Menu {
         colOffset = Math.max(0, Math.min(colOffset, cells[0].length - viewCols));
     }
 
-    private void af(HashSet<Color> colors) {
+    private void autofill(HashSet<Color> colors) {
         Cell[][] cells = new Cell[template.getHeight()][template.getWidth()];
         for (int i = 0; i < template.getHeight(); i++) {
             for (int j = 0; j < template.getWidth(); j++) {
                 cells[i][j] = (Cell) template.getCell(i, j);
-                template.getCell(j, i).fill();
+                template.getCell(j, i).fill(); // not the same as getCellArrayFromTemplate
             }
         }
         autofilled = true;

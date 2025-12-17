@@ -53,11 +53,18 @@
             <artifactId>dotenv-java</artifactId>
             <version>3.2.0</version>
         </dependency>
+
         <!-- jlayer java-->
         <dependency>
             <groupId>com.github.umjammer</groupId>
             <artifactId>jlayer</artifactId>
             <version>1.0.3</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>5.10.1</version>
+            <scope>compile</scope>
         </dependency>
     </dependencies>
 
