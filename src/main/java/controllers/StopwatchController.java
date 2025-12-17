@@ -64,6 +64,10 @@ public class StopwatchController implements StopwatchControllerI {
             this.userIsInactive = false;
         }
 
+        if (userActivity) {
+            this.cumulativeSecondsSinceUserWasActive = 0;
+        }
+
         if (!userActivity) {
             this.cumulativeSecondsSinceUserWasActive += (int)(Instant.now().getEpochSecond()
                     - this.timeOfLastStopwatchUpdate);
