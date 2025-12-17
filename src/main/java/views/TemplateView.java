@@ -208,11 +208,6 @@ public class TemplateView extends Menu {
         });
     };
 
-    /**
-     * This method updates the time shown on the stopwatch to the user, stopping
-     * the time when the template is complete and creating a popup window for the
-     * user to navigate to another menu
-     */
     private void updateStopwatch(){
         int seconds = stopwatchController.getCurrentTime(userActive);
         userActive = false;
@@ -221,6 +216,7 @@ public class TemplateView extends Menu {
             stopwatchTimer.stop();
         }
     }
+
     private void popUpWindow() {
         String[] options = {"Template Selection", "Leaderboard"};
         String message = "";
@@ -242,11 +238,6 @@ public class TemplateView extends Menu {
         }
     };
 
-    /**
-     * This method formats the time for the user to see on the window
-     * @param seconds: the number of seconds that have elapsed
-     * @return a string displaying the elapsed time
-     */
     private String formatTime(int seconds) {
         int mins = seconds / 60;
         int secs = seconds % 60;
@@ -400,7 +391,11 @@ public class TemplateView extends Menu {
             g2.setColor(isSelected() ? Color.YELLOW : Color.BLACK);
             g2.setStroke(new BasicStroke(3));
             g2.drawOval(x, y, diameter, diameter);
-            g2.setColor(Color.WHITE);
+            if (Color.WHITE.equals(color)) {
+                g2.setColor(Color.BLACK);
+            } else {
+                g2.setColor(Color.WHITE);
+            }
             g2.setFont(new Font("Arial", Font.BOLD, diameter/2));
             FontMetrics fm = g2.getFontMetrics();
             String text = String.valueOf(number);
@@ -464,9 +459,6 @@ public class TemplateView extends Menu {
         }
     }
 
-    /**
-     * This method directs the user back to the Template Select Menu
-     */
     private void backToSelectListener() throws SQLException {
         if (stopwatchController != null) {
             try {
@@ -482,9 +474,6 @@ public class TemplateView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * Adds a small settings button to the top right corner
-     */
     private void addSettingsButton() {
         JButton settingsButton = new JButton("⚙");
         settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
@@ -504,9 +493,6 @@ public class TemplateView extends Menu {
         frame.add(settingsButton);
     }
 
-    /**
-     * This method directs the user to the leaderboard view
-     */
     private void toLB(){
         frame.getContentPane().removeAll();
         LeaderBoardView lb = new LeaderBoardView(frame, bigConnection, currentAccount, SourceView.TEMPLATE_MENU);
@@ -514,7 +500,6 @@ public class TemplateView extends Menu {
         frame.revalidate();
         frame.repaint();
     }
-
 
     private void zoomOut() {
         System.out.println("o");
@@ -536,7 +521,6 @@ public class TemplateView extends Menu {
         displayCells(zoom, colors, panel);
         panel.revalidate();
     }
-
 
     private void zoomIn() {
         System.out.println("i");
@@ -565,7 +549,6 @@ public class TemplateView extends Menu {
         rowOffset = Math.max(0, Math.min(rowOffset, cells.length - viewRows));
         colOffset = Math.max(0, Math.min(colOffset, cells[0].length - viewCols));
     }
-    // this is a comment
 
     private void af(HashSet<Color> colors) {
         System.out.println("af");
