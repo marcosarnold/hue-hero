@@ -25,7 +25,6 @@ public class TemplateView extends Menu {
     private boolean userActive = false;
     private StopwatchController stopwatchController;
     private Cell[][] cells;
-    private int zoomFactor = 1;
     private HashSet<Color> colors;
     private JPanel panel;
     private Cell[][] zoom;
