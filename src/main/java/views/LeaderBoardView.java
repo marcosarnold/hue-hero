@@ -45,9 +45,6 @@ public class LeaderBoardView extends Menu {
         displayLeaderboard();
     }
 
-    /**
-     * Fetches and displays the leaderboard from the database
-     */
     private void displayLeaderboard() {
         try {
             AccountI[] leaderboard = lbController.getCurrentLeaderboard();
@@ -90,10 +87,7 @@ public class LeaderBoardView extends Menu {
         }
     }
 
-    /**
-     * Creates button to next view after Leaderboard
-     * */
-    public void createButtons() {
+    private void createButtons() {
         String buttonText;
         int buttonWidth; // default width
 
@@ -122,9 +116,6 @@ public class LeaderBoardView extends Menu {
         frame.add(returnButton);
     }
 
-    /**
-     * Directs the user back to the Previous View
-     */
     private void previousMenuView() throws SQLException {
         frame.getContentPane().removeAll();
 
