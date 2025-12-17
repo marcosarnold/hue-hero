@@ -11,6 +11,8 @@ import java.awt.*;
 import java.awt.event.*;
 import java.sql.SQLException;
 
+import static models.TemplateDifficulty.HARD;
+
 /*
  * This class represents the "Template" game
  * Extends the Menu class and provides a display of the selected template for the user to fill.
@@ -287,6 +289,10 @@ public class TemplateView extends Menu {
                 colors.add(theseCells[i][j].getColor());
                 JPanel cellPanel = new JPanel();
                 JLabel number = new JLabel(String.valueOf(template.getCell(i,j).getNumber()));
+                if (template.getDifficulty() == HARD){
+                    Font font = new Font("Arial", Font.PLAIN, 10);
+                    number.setFont(font);
+                }
                 cellPanel.add(number);
                 cellPanel.setBackground(Color.WHITE);
                 final int x = i;
@@ -336,7 +342,8 @@ public class TemplateView extends Menu {
             }
         }
         JPanel colorButtons = new JPanel(new FlowLayout());
-        colorButtons.setBounds(0, 390, 500, 150);
+        JScrollPane scrollPane = new JScrollPane(colorButtons);
+        scrollPane.setBounds(0, 390, 500, 150);
         colorButtons.setBackground(new Color(181, 223, 202));
         ArrayList<Color> orderedColors = new ArrayList<>(colors);
         Collections.sort(orderedColors, (c1, c2) -> Integer.compare(colorToNumber.get(c1), colorToNumber.get(c2)));
@@ -351,7 +358,7 @@ public class TemplateView extends Menu {
             colorButtons.add(colorSelector);
             colorSelector.addActionListener(e -> selectedColor = c);
         }
-        frame.add(colorButtons, BorderLayout.SOUTH);
+        frame.add(scrollPane, BorderLayout.SOUTH);
     }
     /**
      * This class inherits JRadioButton and allows the GUI to display the
