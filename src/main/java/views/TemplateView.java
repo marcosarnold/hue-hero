@@ -4,9 +4,7 @@ import controllers.SettingsController;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
-import java.sql.SQLOutput;
 import java.util.*;
-import java.util.prefs.Preferences;
 
 import javax.swing.*;
 import javax.swing.Timer;
@@ -51,14 +49,10 @@ public class TemplateView extends Menu {
         setupUI(account);
     }
 
-    /**
-     * This method sets up the user interface for the Template View
-     * @param account - the current account the user has signed in with
-     * @throws SQLException
-     */
-    public void setupUI(AccountI account) throws SQLException {
+    private void setupUI(AccountI account) throws SQLException {
         createButtons();
         addSettingsButton();
+        addInstrButton();
         panel = new JPanel();
         panel.setLayout(new GridLayout(template.getWidth(), template.getHeight()));
         panel.setBounds(100, 75, 300, 300);
@@ -166,12 +160,7 @@ public class TemplateView extends Menu {
         getRightKey(inputMap ,actionMap);
     }
 
-    /**
-     * This method creates a stopwatch and displays it to the user
-     * @param stopwatchController the controller for the stopwatch
-     *                            so it can be saved to the user's score
-     */
-    public void createStopwatch(StopwatchController stopwatchController) {
+    private void createStopwatch(StopwatchController stopwatchController) {
         this.stopwatchController = stopwatchController;
         stopwatchLabel = new JLabel("00:00", SwingConstants.CENTER);
         stopwatchLabel.setFont(new Font("Arial", Font.BOLD, 20));
@@ -189,11 +178,6 @@ public class TemplateView extends Menu {
         });
     };
 
-    /**
-     * This method updates the time shown on the stopwatch to the user, stopping
-     * the time when the template is complete and creating a popup window for the
-     * user to navigate to another menu
-     */
     private void updateStopwatch(){
         int seconds = stopwatchController.getCurrentTime(userActive);
         userActive = false;
@@ -202,6 +186,7 @@ public class TemplateView extends Menu {
             stopwatchTimer.stop();
         }
     }
+
     private void popUpWindow() {
         String[] options = {"Template Selection", "Leaderboard"};
         String message = "";
@@ -397,7 +382,7 @@ public class TemplateView extends Menu {
         }
     }
 
-    private void createButtons(){
+    private void createButtons() {
         //navigation to template selection
         backToSelectButton = new JButton("Back");
         backToSelectButton.setBounds(10, 10, 100, 25);
@@ -417,6 +402,7 @@ public class TemplateView extends Menu {
         zoomOut.addActionListener(e -> zoomOut());
         frame.add(zoomIn);
         frame.add(zoomOut);
+
         JButton autofill = new JButton("Autofill");
         autofill.setBounds(10, 45, 100, 25);
         autofill.addActionListener(e -> confirmAutofill());
@@ -475,6 +461,18 @@ public class TemplateView extends Menu {
             dialog.setVisible(true);
         });
         frame.add(settingsButton);
+    }
+
+    private void addInstrButton() {
+        JButton instrButton = new JButton("i");
+        instrButton.setFont(new Font("Arial", Font.PLAIN, 18));
+        instrButton.setBounds(440, 60, 40, 40);
+        instrButton.setFocusPainted(false);
+        instrButton.addActionListener(e -> {
+            InstructionsPanel dialog = new InstructionsPanel(frame);
+            dialog.setVisible(true);
+        });
+        frame.add(instrButton);
     }
 
     private void toLB(){

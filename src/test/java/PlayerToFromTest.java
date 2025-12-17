@@ -20,7 +20,7 @@ class PlayerToFromTest {
         PlayerToFrom player2 = new PlayerToFrom(fis2);
         Assertions.assertThrows(JavaLayerException.class, () -> player2.play(fis, 0, 10));
 
-        FileInputStream fis3 = new FileInputStream("assets/Apple.png");
+        FileInputStream fis3 = new FileInputStream("assets/templates/Apple.png");
         PlayerToFrom player3 = new PlayerToFrom(fis3);
         Assertions.assertThrows(JavaLayerException.class, () -> player3.play(fis, 0, 10));
     }

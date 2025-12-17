@@ -28,10 +28,7 @@ public class TemplateSelectMenuView extends Menu {
         super(frame, connection, account);
         setupUI(connection);  // build specific UI for this menu
     }
-    /**
-     *  Sets up Java Swing components for the "Template Select" Menu
-     *  Adds the Title, back button, and template options.
-     */
+
     private void setupUI(Connection connection) throws SQLException {
         TemplatesListController controller = new TemplatesListController(connection);
         TemplateI[] templates = controller.getTemplates();
@@ -42,8 +39,16 @@ public class TemplateSelectMenuView extends Menu {
         title.setHorizontalAlignment(JLabel.CENTER);
         frame.add(title);
 
-        JButton backToSelectButton = new JButton("Back");
-        backToSelectButton.setBounds(10, 10, 100, 25);
+        ImageIcon arrowIconOG = new ImageIcon("assets/arrow.png");
+        Image arrow = arrowIconOG.getImage().getScaledInstance(75, 30, Image.SCALE_SMOOTH);
+        ImageIcon arrowIcon = new ImageIcon(arrow);
+
+        JButton backToSelectButton = new JButton(arrowIcon);
+        backToSelectButton.setFocusPainted(false);
+        backToSelectButton.setBorderPainted(false);
+        backToSelectButton.setContentAreaFilled(false);
+
+        backToSelectButton.setBounds(15, 15, 75, 30);
         frame.add(backToSelectButton);
         backToSelectButton.addActionListener(e -> toMainMenu());
 
@@ -54,17 +59,10 @@ public class TemplateSelectMenuView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * Creates a single template tile panel with icon and difficulty badge.
-     *
-     * @param template The template object to display
-     * @param green The background color for the tile panel
-     * @return A JPanel representing one template tile
-     */
     private JPanel createTemplateTile(TemplateI template, Color green) {
         // Load icon
         String templateName = template.getName().toLowerCase().trim();
-        ImageIcon image = new ImageIcon("assets/" + templateName + ".png");
+        ImageIcon image = new ImageIcon("assets/templates/" + templateName + ".png");
         Image scaledImage = image.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
         ImageIcon scaledIcon = new ImageIcon(scaledImage);
 
@@ -120,11 +118,6 @@ public class TemplateSelectMenuView extends Menu {
         return templateTile;
     }
 
-    /**
-     * Adds a scrollable panel containing all template tiles.
-     *
-     * @param templates Array of templates to display
-     */
     private void addTemplateScrollPane(TemplateI[] templates) {
         Color bgGreen = new Color(180, 142, 174);
 
@@ -167,12 +160,6 @@ public class TemplateSelectMenuView extends Menu {
         frame.add(scrollPane);
     }
 
-    /**
-     * Maps TemplateDifficulty to a specific color for the badge.
-     *
-     * @param difficulty The template difficulty
-     * @return Color associated with the difficulty
-     */
     private Color getDifficultyColor(TemplateDifficulty difficulty) {
         switch (difficulty) {
             case EASY:
@@ -186,9 +173,6 @@ public class TemplateSelectMenuView extends Menu {
         }
     }
 
-    /**
-     * This method directs the user to the Main Menu View
-     */
     private void toMainMenu(){
         frame.getContentPane().removeAll();
         MainMenuView mainMenuView = new MainMenuView(frame, bigConnection, currentAccount);
@@ -197,9 +181,6 @@ public class TemplateSelectMenuView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * This method directs the user to the Template View
-     */
     private void toTemplate(TemplateI template) throws SQLException {
         frame.getContentPane().removeAll();
         TemplateView view = new TemplateView(frame, bigConnection, currentAccount, template);
@@ -208,9 +189,6 @@ public class TemplateSelectMenuView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * Adds a small settings button to the top right corner
-     */
     private void addSettingsButton() {
         JButton settingsButton = new JButton("⚙");
         settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
