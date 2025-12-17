@@ -22,6 +22,7 @@ public interface TemplateControllerI {
 
     /**
      * Calculate the score for this template in its current state.
+     * @param stopwatchController The stopwatch controller for this template
      * @param usedAutofill True if the user used the autofill function to fill this template.
      * @return The score for this template.
      */
@@ -33,6 +34,7 @@ public interface TemplateControllerI {
      * <p>This method will call stopwatchController.closeStopwatch() for you.
      * @param stopwatchController The stopwatch controller for the current template.
      * @param usedAutofill True if the user used the autofill function to fill this template.
+     * @throws SQLException If something strange happens with the connection to the database.
      */
     void closeTemplate(StopwatchControllerI stopwatchController, boolean usedAutofill) throws SQLException;
 }

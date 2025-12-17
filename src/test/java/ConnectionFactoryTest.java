@@ -1,29 +1,23 @@
 import controllers.ConnectionFactory;
-import io.github.cdimascio.dotenv.Dotenv;
-import models.Template;
 import models.TemplateI;
 import org.junit.jupiter.api.*;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
-import java.nio.BufferOverflowException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 // This is kinda gross, but it'll have to do
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class ConnectionFactoryTests {
+public class ConnectionFactoryTest {
     Connection connection;
 
     @Test
@@ -41,45 +35,37 @@ public class ConnectionFactoryTests {
         assert(true);
     }
 
-    // oh god is this gonna work or am I gonna have to do something really really weird
-    void checkColumns(ResultSet columns, String[] expectedFields, String[] expectedTypes, String[] expectedKeys, String tableName)
+    void checkColumns(ResultSet columns,
+                      String[] expectedFields,
+                      String[] expectedTypes,
+                      String[] expectedKeys,
+                      String tableName)
             throws SQLException {
-        if (expectedFields.length != expectedTypes.length || expectedTypes.length != expectedKeys.length) {
+        if (expectedFields.length != expectedTypes.length || expectedTypes.length != expectedKeys.length ) {
             throw new RuntimeException("Unequal array lengths passed to checkColumns()");
         }
 
         for (int i = 0; i < expectedFields.length; i++) {
             columns.next();
-            Assertions.assertEquals(columns.getString("Field"), expectedFields[i], "With table: " + tableName);
-            Assertions.assertEquals(columns.getString("Type"), expectedTypes[i], "With table: " + tableName + "\nAnd field: " + columns.getString("Field"));
-            Assertions.assertEquals(columns.getString("Key"), expectedKeys[i], "With table: " + tableName + "\nAnd field: " + columns.getString("Field"));
+            Assertions.assertEquals(expectedFields[i],
+                    columns.getString("Field"),
+                    "With table: " + tableName);
+            Assertions.assertEquals(expectedTypes[i],
+                    columns.getString("Type"),
+                    "With table: " + tableName + "\nAnd field: " + columns.getString("Field"));
+            Assertions.assertEquals(expectedKeys[i],
+                    columns.getString("Key"),
+                    "With table: " + tableName + "\nAnd field: " + columns.getString("Field"));
+            // Always expect columns to be non-null, because why on earth would we ever allow nulls in a column
+            Assertions.assertEquals("NO",
+                    columns.getString("Null"),
+                    "With table: " + tableName + "\nAnd field: " + columns.getString("Field"));
         }
     }
 
     @Test
     @Order(2)
     void testCreateTables() {
-        Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
-        if (dotenv.get("IN_CI") != null && dotenv.get("IN_CI").equals("1")) {
-            try {
-                PreparedStatement statement = connection.prepareStatement("DROP TABLE IF EXISTS account;");
-                statement.executeUpdate();
-                statement = connection.prepareStatement("DROP TABLE IF EXISTS availablecolors;");
-                statement.executeUpdate();
-                statement = connection.prepareStatement("DROP TABLE IF EXISTS cell;");
-                statement.executeUpdate();
-                statement = connection.prepareStatement("DROP TABLE IF EXISTS settings;");
-                statement.executeUpdate();
-                statement = connection.prepareStatement("DROP TABLE IF EXISTS template;");
-                statement.executeUpdate();
-                statement = connection.prepareStatement("DROP TABLE IF EXISTS usertemplate;");
-                statement.executeUpdate();
-                statement = connection.prepareStatement("DROP TABLE IF EXISTS usertemplatecell;");
-                statement.executeUpdate();
-            } catch (SQLException e) {
-                fail("Error in DB connection (possibly broken environment)", e);
-            }
-        }
         try {
             ConnectionFactory.createTables(this.connection);
         } catch (SQLException e) {
@@ -103,7 +89,7 @@ public class ConnectionFactoryTests {
             {
                 String[] expectedFields = {"tname", "colorr", "colorg", "colorb", "number", "x", "y"};
                 String[] expectedTypes = {"varchar(32)", "int", "int", "int", "int", "int", "int"};
-                String[] expectedKeys = {"", "", "", "", "", "PRI", "PRI"};
+                String[] expectedKeys = {"PRI", "", "", "", "", "PRI", "PRI"};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "cell");
             }
 
@@ -112,16 +98,16 @@ public class ConnectionFactoryTests {
             {
                 String[] expectedFields = {"showstopwatch", "username"};
                 String[] expectedTypes = {"tinyint(1)", "varchar(32)"};
-                String[] expectedKeys = {"", ""};
+                String[] expectedKeys = {"", "PRI"};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "settings");
             }
 
             statement = connection.prepareStatement("DESCRIBE template;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"name", "height", "width"};
-                String[] expectedTypes = {"varchar(32)", "int", "int"};
-                String[] expectedKeys = {"PRI", "", ""};
+                String[] expectedFields = {"name", "height", "width", "difficulty"};
+                String[] expectedTypes = {"varchar(32)", "int", "int", "int"};
+                String[] expectedKeys = {"PRI", "", "", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "template");
             }
 
@@ -130,7 +116,7 @@ public class ConnectionFactoryTests {
             {
                 String[] expectedFields = {"username", "tname", "inprogress", "stopwatch"};
                 String[] expectedTypes = {"varchar(32)", "varchar(32)", "tinyint(1)", "int"};
-                String[] expectedKeys = {"", "", "", ""};
+                String[] expectedKeys = {"PRI", "PRI", "", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "usertemplate");
             }
 
@@ -139,7 +125,7 @@ public class ConnectionFactoryTests {
             {
                 String[] expectedFields = {"x", "y", "username", "tname", "isfilled"};
                 String[] expectedTypes = {"int", "int", "varchar(32)", "varchar(32)", "tinyint(1)"};
-                String[] expectedKeys = {"", "", "", "", ""};
+                String[] expectedKeys = {"PRI", "PRI", "PRI", "PRI", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "usertemplatecell");
             }
 
