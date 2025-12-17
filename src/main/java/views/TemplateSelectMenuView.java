@@ -108,7 +108,7 @@ public class TemplateSelectMenuView extends Menu {
 
             @Override
             public void mouseEntered(java.awt.event.MouseEvent e) {
-                templateTile.setBackground(new Color(160, 210, 190));
+                templateTile.setBackground(new Color(180, 142, 174));
             }
 
             @Override
@@ -126,7 +126,7 @@ public class TemplateSelectMenuView extends Menu {
      * @param templates Array of templates to display
      */
     private void addTemplateScrollPane(TemplateI[] templates) {
-        Color bgGreen = new Color(181, 223, 202);
+        Color bgGreen = new Color(180, 142, 174);
 
         // Create main panel that will hold all template tiles
         JPanel templatesPanel = new JPanel(null);
@@ -218,7 +218,12 @@ public class TemplateSelectMenuView extends Menu {
         settingsButton.setFocusPainted(false);
 
         settingsButton.addActionListener(e -> {
-            SettingsDialog dialog = new SettingsDialog(frame, currentAccount.getUsername());
+            SettingsDialog dialog = null;
+            try {
+                dialog = new SettingsDialog(frame, currentAccount, bigConnection);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
             dialog.setVisible(true);
         });
 

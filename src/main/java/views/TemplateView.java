@@ -14,6 +14,8 @@ import java.awt.*;
 import java.awt.event.*;
 import java.sql.SQLException;
 
+import static models.TemplateDifficulty.HARD;
+
 /*
  * This class represents the "Template" game
  * Extends the Menu class and provides a display of the selected template for the user to fill.
@@ -58,11 +60,6 @@ public class TemplateView extends Menu {
         createButtons();
         addSettingsButton();
         panel = new JPanel();
-        Preferences prefs = Preferences.userRoot().node(SettingsDialog.class.getName() + account.getUsername());
-        boolean competitiveMode = prefs.getBoolean("competitiveMode", false);
-        if (competitiveMode) {
-            createStopwatch(new StopwatchController(bigConnection, account, template));
-        }
         panel.setLayout(new GridLayout(template.getWidth(), template.getHeight()));
         panel.setBounds(100, 75, 300, 300);
         colors = new HashSet<>();
@@ -91,6 +88,9 @@ public class TemplateView extends Menu {
         if (sCtrl.getMusicIsEnabled()) {
             MusicPlayer player = new MusicPlayer("assets/music", bigConnection, account);
             player.playSongs(backToSelectButton, frame);
+        }
+        if (sCtrl.getStopwatchIsEnabled()) {
+            createStopwatch(new StopwatchController(bigConnection, account, template));
         }
     };
 
@@ -234,10 +234,7 @@ public class TemplateView extends Menu {
         return String.format("%02d:%02d", mins, secs);
     }
 
-    /**
-     * @return the progress completed on the template as a number 0-1
-     */
-    public double getTemplateProgress() {
+    private double getTemplateProgress() {
         int filled = 0;
         int templateSize = template.getHeight() * template.getWidth();
 
@@ -251,18 +248,12 @@ public class TemplateView extends Menu {
 
         return (double) filled / templateSize;
     }
-    /**
-     * @return 0 for in progress and 1 for done
-     */
-    public boolean isDone() {
+
+    private boolean isDone() {
         return getTemplateProgress() == 1;
     }
-    /**
-     * Creates the panel of cells to show to the user
-     * @param colors a hashset of all the colors the template needs
-     * @param panel the panel to add all the cells to
-     */
-    public void displayCells(Cell[][] theseCells, HashSet<Color> colors, JPanel panel){
+
+    private void displayCells(Cell[][] theseCells, HashSet<Color> colors, JPanel panel){
         int sz = template.getHeight() * template.getWidth();
         for(int i = 0; i < viewCols; i++){
             for(int j = 0; j < viewRows; j++){
@@ -270,6 +261,10 @@ public class TemplateView extends Menu {
                 JPanel cellPanel = new JPanel();
                 JLabel number = new JLabel(String.valueOf(template.getCell(i + rowOffset, j + colOffset).getNumber()));
                 cellPanel.add(number);
+                if (template.getDifficulty().equals(HARD)) {
+                    Font font = new Font("Arial", Font.BOLD, 10);
+                    number.setFont(font);
+                }
                 cellPanel.setBackground(Color.WHITE);
                 final int x = i;
                 final int y = j;
@@ -309,11 +304,7 @@ public class TemplateView extends Menu {
         }
     }
 
-    /**
-     * this method creates radiobuttons for the user to select a color to work with
-     * @param colors a hashset of colors to make buttons for
-     */
-    public void makeColorButtons(HashSet<Color> colors){
+    private void makeColorButtons(HashSet<Color> colors){
         HashMap<Color, Integer> colorToNumber = new HashMap<>();
         for (int i = 0; i < template.getWidth(); i++){
             for (int j = 0; j < template.getHeight(); j++){
@@ -323,8 +314,9 @@ public class TemplateView extends Menu {
             }
         }
         JPanel colorButtons = new JPanel(new FlowLayout());
-        colorButtons.setBounds(0, 390, 500, 150);
-        colorButtons.setBackground(new Color(181, 223, 202));
+        JScrollPane scrollPane = new JScrollPane(colorButtons);
+        scrollPane.setBounds(0, 390, 500, 150);
+        colorButtons.setBackground(new Color(180, 142, 174));
         ArrayList<Color> orderedColors = new ArrayList<>(colors);
         Collections.sort(orderedColors, (c1, c2) -> Integer.compare(colorToNumber.get(c1), colorToNumber.get(c2)));
         ButtonGroup colorButtonGroup = new ButtonGroup();
@@ -343,7 +335,7 @@ public class TemplateView extends Menu {
             colorButtons.add(colorSelector);
             colorSelector.addActionListener(e -> selectedColor = c);
         }
-        frame.add(colorButtons, BorderLayout.SOUTH);
+        frame.add(scrollPane, BorderLayout.SOUTH);
     }
 
     /**
@@ -386,7 +378,9 @@ public class TemplateView extends Menu {
             g2.setColor(isSelected() ? Color.YELLOW : Color.BLACK);
             g2.setStroke(new BasicStroke(3));
             g2.drawOval(x, y, diameter, diameter);
-            g2.setColor(Color.WHITE);
+            if (Color.WHITE.equals(color)) {
+                g2.setColor(Color.BLACK);
+            } else {g2.setColor(Color.WHITE);}
             g2.setFont(new Font("Arial", Font.BOLD, diameter/2));
             FontMetrics fm = g2.getFontMetrics();
             String text = String.valueOf(number);
@@ -397,12 +391,7 @@ public class TemplateView extends Menu {
         }
     }
 
-    /**
-     * This method creates the changing menu buttons for the Template View,
-     * including navigation to the Settings, Leaderboard, and TemplateSelect
-     * pages
-     */
-    public void createButtons(){
+    private void createButtons(){
         //navigation to template selection
         backToSelectButton = new JButton("Back");
         backToSelectButton.setBounds(10, 10, 100, 25);
@@ -447,9 +436,6 @@ public class TemplateView extends Menu {
         }
     }
 
-    /**
-     * This method directs the user back to the Template Select Menu
-     */
     private void backToSelectListener() throws SQLException {
         if (stopwatchController != null) {
             try {
@@ -465,24 +451,23 @@ public class TemplateView extends Menu {
         frame.repaint();
     }
 
-    /**
-     * Adds a small settings button to the top right corner
-     */
     private void addSettingsButton() {
         JButton settingsButton = new JButton("⚙");
         settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
         settingsButton.setBounds(440, 10, 40, 40);
         settingsButton.setFocusPainted(false);
         settingsButton.addActionListener(e -> {
-            SettingsDialog dialog = new SettingsDialog(frame, currentAccount.getUsername());
+            SettingsDialog dialog = null;
+            try {
+                dialog = new SettingsDialog(frame, currentAccount, bigConnection);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
             dialog.setVisible(true);
         });
         frame.add(settingsButton);
     }
 
-    /**
-     * This method directs the user to the leaderboard view
-     */
     private void toLB(){
         frame.getContentPane().removeAll();
         LeaderBoardView lb = new LeaderBoardView(frame, bigConnection, currentAccount, SourceView.TEMPLATE_MENU);

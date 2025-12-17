@@ -2,22 +2,27 @@ package views;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.prefs.Preferences;
+import controllers.SettingsController;
+import models.AccountI;
+
+import java.sql.Connection;
+import java.sql.SQLException;
 
 /*
  * This class creates a JDialog for the user to set their preferred settings
  */
 public class SettingsDialog extends JDialog {
-    private Preferences prefs;
+    private SettingsController controller;
 
     /**
      * This method is a constructor for the SettingsDialog class
      * @param parent - the frame to create the JDialog on
-     * @param username - the name the user has currently signed in as
+     * @param account - the account the user has currently signed in as
+     * @param connection - the connection to the MySQL database
      */
-    public SettingsDialog(JFrame parent, String username) {
+    public SettingsDialog(JFrame parent, AccountI account, Connection connection) throws SQLException {
         super(parent, "Settings", true);// modal dialog
-        prefs = Preferences.userRoot().node(this.getClass().getName() + username);
+        controller = new SettingsController(connection, account);
 
         setSize(300, 250);
         setLocationRelativeTo(parent);
@@ -30,12 +35,12 @@ public class SettingsDialog extends JDialog {
 
         JCheckBox competitiveSwitch = new JCheckBox("Competitive Mode");
         competitiveSwitch.setBounds(50, 70, 200, 30);
-        competitiveSwitch.setSelected(prefs.getBoolean("competitiveMode", false));
+        competitiveSwitch.setSelected(controller.getStopwatchIsEnabled());
         add(competitiveSwitch);
 
         JCheckBox musicSwitch = new JCheckBox("Music Mode");
         musicSwitch.setBounds(50, 110, 200, 30);
-        musicSwitch.setSelected(prefs.getBoolean("musicMode", false));
+        musicSwitch.setSelected(controller.getMusicIsEnabled());
         add(musicSwitch);
 
         JButton closeButton = new JButton("Close");
@@ -52,7 +57,7 @@ public class SettingsDialog extends JDialog {
      * @param music: the JCheckBox for the music mode setting
      */
     private void saveSettings(JCheckBox competitive, JCheckBox music) {
-        prefs.putBoolean("competitiveMode", competitive.isSelected());
-        prefs.putBoolean("musicMode", music.isSelected());
+        controller.setStopwatchIsEnabled(competitive.isSelected());
+        controller.setMusicIsEnabled(music.isSelected());
     }
 }

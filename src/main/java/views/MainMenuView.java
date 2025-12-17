@@ -82,14 +82,19 @@ public class MainMenuView extends Menu {
     /**
      * Adds a small settings button to the top right corner
      */
-    private void addSettingsButton() {
+    private void addSettingsButton(){
         JButton settingsButton = new JButton("⚙");
         settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
         settingsButton.setBounds(440, 10, 40, 40);
         settingsButton.setFocusPainted(false);
 
         settingsButton.addActionListener(e -> {
-            SettingsDialog dialog = new SettingsDialog(frame, currentAccount.getUsername());
+            SettingsDialog dialog = null;
+            try {
+                dialog = new SettingsDialog(frame, currentAccount, bigConnection);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
             dialog.setVisible(true);
         });
 
