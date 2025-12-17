@@ -38,37 +38,19 @@ public class ConnectionFactory {
         String dbUser = dotenv.get("DATABASE_USER");
         String dbPassword = dotenv.get("DATABASE_PASSWORD");
 
-        if (dbName == null) {
-            throw new IllegalStateException(
-                    "Database name not configured. Please specify DATABASE_NAME in environment variables or .env file.");
-        }
-        if (dbHost == null) {
-            throw new IllegalStateException(
-                    "Database host not configured. Please specify DATABASE_HOST in environment variables or .env file.");
-        }
-        if (dbPort == null) {
-            throw new IllegalStateException(
-                    "Database port not configured. Please specify DATABASE_PORT in environment variables or .env file.");
-        }
-        if (dbUser == null) {
-            throw new IllegalStateException(
-                    "Database user not configured. Please specify DATABASE_USER in environment variables or .env file.");
-        }
-        if (dbPassword == null) {
-            throw new IllegalStateException(
-                    "Database password not configured. Please specify DATABASE_PASSWORD in environment variables or .env file.");
-        }
+        if (dbName == null) throw new IllegalStateException("Database name not configured. Please specify DATABASE_NAME in environment variables or .env file.");
+        if (dbHost == null) throw new IllegalStateException("Database host not configured. Please specify DATABASE_HOST in environment variables or .env file.");
+        if (dbPort == null) throw new IllegalStateException("Database port not configured. Please specify DATABASE_PORT in environment variables or .env file.");
+        if (dbUser == null) throw new IllegalStateException("Database user not configured. Please specify DATABASE_USER in environment variables or .env file.");
+        if (dbPassword == null) throw new IllegalStateException("Database password not configured. Please specify DATABASE_PASSWORD in environment variables or .env file.");
 
         Connection connection = DriverManager.getConnection(
-                "jdbc:mysql://" + dbHost
-                        + ":" + dbPort
+                "jdbc:mysql://" + dbHost + ":" + dbPort
                         + "/" + dbName
-                        + "?user=" + dbUser
-                        + "&password=" + dbPassword);
+                        + "?user=" + dbUser + "&password=" + dbPassword);
 
         if (connection == null) {
-            throw new SQLException(
-                    "Something strange has happened and we didn't get a connection back, but the call to get the connection didn't throw an exception");
+            throw new SQLException("Something strange has happened and we didn't get a connection back, but the call to get the connection didn't throw an exception");
         }
         return connection;
     }
