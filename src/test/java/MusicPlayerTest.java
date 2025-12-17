@@ -13,6 +13,7 @@ class MusicPlayerTest {
 
     @Test
     void playSongs() {
+        System.setProperty("java.awt.headless", "true");
         Assertions.assertDoesNotThrow(() -> {
             Connection c = controllers.ConnectionFactory.getConnection();
             MusicPlayer player = new MusicPlayer("src/test/resources/music", c, new Account("test"));
@@ -23,6 +24,7 @@ class MusicPlayerTest {
 
     @Test
     void stopMusic() throws SQLException {
+        System.setProperty("java.awt.headless", "true");
         Connection c = controllers.ConnectionFactory.getConnection();
         MusicPlayer player = new MusicPlayer("src/test/resources/music", c, new Account("test"));
         player.playSongs(new JButton(), new JFrame());
