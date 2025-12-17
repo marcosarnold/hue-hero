@@ -49,11 +49,9 @@ public class LeaderboardController implements LeaderboardControllerI {
     @Override
     public AccountI[] getCurrentLeaderboard() throws SQLException {
         ResultSet result = getTemplateProgresses.executeQuery();
-
         ResultSet numUsersWithFinishedTemplates = getNumUsersWithFinishedTemplates.executeQuery();
         numUsersWithFinishedTemplates.next();
         AccountI[] leaderboard = new AccountI[numUsersWithFinishedTemplates.getInt(1)];
-
         int currentLeaderboardEntries = 0;
 
         while (result.next()) {
@@ -77,7 +75,6 @@ public class LeaderboardController implements LeaderboardControllerI {
         }
 
         Arrays.sort(leaderboard);
-
         return leaderboard;
     }
 }
