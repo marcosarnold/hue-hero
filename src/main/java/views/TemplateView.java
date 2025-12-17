@@ -223,6 +223,13 @@ public class TemplateView extends Menu {
         }
     };
 
+    private void confirmAutofill() {
+        int choice = JOptionPane.showConfirmDialog(frame, "Are you sure you would like to autofill your template?", "DONE", JOptionPane.YES_NO_OPTION);
+        if (choice == JOptionPane.YES_OPTION) {
+            autofill(colors);
+        }
+    }
+
     /**
      * This method formats the time for the user to see on the window
      * @param seconds: the number of seconds that have elapsed
@@ -412,7 +419,7 @@ public class TemplateView extends Menu {
         frame.add(zoomOut);
         JButton autofill = new JButton("Autofill");
         autofill.setBounds(10, 45, 100, 25);
-        autofill.addActionListener(e -> autofill(colors));
+        autofill.addActionListener(e -> confirmAutofill());
         frame.add(autofill);
     }
 

@@ -7,12 +7,15 @@ import javazoom.jl.player.Player;
 
 import java.io.InputStream;
 
+/**
+ * Player that should replace the play() function to slice audio into frames.
+ */
 public class PlayerToFrom extends Player {
 
     /**
      * Creates a Player but with the added function to play parts of an mp3
      * @param stream the InputStream containing the filepath
-     * @throws JavaLayerException
+     * @throws JavaLayerException for any problems with the source jlayer library itself
      */
     public PlayerToFrom(InputStream stream) throws JavaLayerException {
         super(stream);
@@ -24,7 +27,7 @@ public class PlayerToFrom extends Player {
      * @param startFrame the starting frame of the audio
      * @param endFrame the ending frame of the audio
      * @return true if finished successfully
-     * @throws JavaLayerException
+     * @throws JavaLayerException for any problems with the source jlayer library itself
      */
     public boolean play(InputStream in, int startFrame, int endFrame) throws JavaLayerException {
         if (startFrame < 0 || endFrame <= startFrame) {
