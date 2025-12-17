@@ -34,6 +34,7 @@ public class StopwatchController implements StopwatchControllerI {
     public StopwatchController(Connection connection, AccountI account, TemplateI template) throws SQLException {
         this.cumulativeSecondsOnStopwatch = 0;
         this.timeOfLastStopwatchUpdate = Instant.now().getEpochSecond();
+        // TODO remove all connection stuff from this class, it doesn't need it
         this.setStopwatch = connection.prepareStatement(
                 "REPLACE INTO usertemplate(username, tname, stopwatch) " +
                         "VALUES(?, ?, ?);"

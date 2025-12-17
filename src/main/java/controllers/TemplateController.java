@@ -17,10 +17,11 @@ import java.sql.SQLException;
  */
 public class TemplateController implements TemplateControllerI {
     private final TemplateI template;
-    private final PreparedStatement setUserTemplateCell;
-    private final PreparedStatement getUserTemplateCell;
-    private final PreparedStatement insertUserTemplateCell;
+    //private final PreparedStatement setUserTemplateCell;
+    //private final PreparedStatement getUserTemplateCell;
+    private final PreparedStatement replaceUserTemplateCell;
     private final PreparedStatement replaceUserTemplate;
+    private final PreparedStatement setUserTemplateInProgress;
 
     /**
      * Creates a new TemplateController.
@@ -32,6 +33,7 @@ public class TemplateController implements TemplateControllerI {
      */
     public TemplateController(Connection connection, TemplateI template, AccountI account) throws SQLException {
         this.template = template;
+        /*
         setUserTemplateCell = connection.prepareStatement(
                 "UPDATE usertemplatecell " +
                         "SET isfilled=? " +
@@ -53,21 +55,31 @@ public class TemplateController implements TemplateControllerI {
         );
         getUserTemplateCell.setString(3, account.getUsername());
         getUserTemplateCell.setString(4, template.getName());
+        */
 
-        insertUserTemplateCell = connection.prepareStatement(
+        replaceUserTemplateCell = connection.prepareStatement(
                 "REPLACE " +
                         "INTO usertemplatecell(x, y, username, tname, isfilled) " +
                         "VALUES (?, ?, ?, ?, ?);"
         );
-        insertUserTemplateCell.setString(3, account.getUsername());
-        insertUserTemplateCell.setString(4, template.getName());
+        replaceUserTemplateCell.setString(3, account.getUsername());
+        replaceUserTemplateCell.setString(4, template.getName());
+
+        setUserTemplateInProgress = connection.prepareStatement(
+                "UPDATE usertemplate " +
+                        "SET inprogress=? " +
+                        "WHERE username=? " +
+                        "AND tname=?"
+        );
+        setUserTemplateInProgress.setString(2, account.getUsername());
+        setUserTemplateInProgress.setString(3, template.getName());
 
         replaceUserTemplate = connection.prepareStatement(
                 "REPLACE INTO usertemplate(username, tname, inprogress, stopwatch) " +
                         "VALUES(?, ?, ?, ?);"
         );
         replaceUserTemplate.setString(1, account.getUsername());
-        replaceUserTemplate.setString(2, account.getUsername());
+        replaceUserTemplate.setString(2, template.getName());
     }
 
     /**
@@ -81,7 +93,7 @@ public class TemplateController implements TemplateControllerI {
      */
     @Override
     public boolean fillCell(int x, int y, Color color) {
-        if (this.template.getCell(x, y).getColor() == color) {
+        if (this.template.getCell(x, y).getColor().equals(color)) {
             this.template.getCell(x, y).fill();
             return true;
         } else {
@@ -125,8 +137,13 @@ public class TemplateController implements TemplateControllerI {
         stopwatchController.setUserIsInactive(true);
         boolean inProgress = false;
 
+        replaceUserTemplate.setBoolean(3, false); // default value, will replace in a minute
+        replaceUserTemplate.setInt(4, stopwatch);
+        replaceUserTemplate.executeUpdate();
+
         for (int x = 0; x < this.template.getWidth(); x++) {
             for (int y = 0; y < this.template.getHeight(); y++) {
+                /*
                 this.getUserTemplateCell.setInt(1, x);
                 this.getUserTemplateCell.setInt(2, y);
                 ResultSet getUserTemplateCellResult = getUserTemplateCell.executeQuery();
@@ -139,10 +156,10 @@ public class TemplateController implements TemplateControllerI {
                     getUserTemplateCellResult.getBoolean(1);
                 } catch (SQLException e) {
                     if (e.getMessage().equals("Illegal operation on empty result set.")) {
-                        this.insertUserTemplateCell.setInt(1, x);
-                        this.insertUserTemplateCell.setInt(2, y);
-                        this.insertUserTemplateCell.setBoolean(5, this.template.getCell(x, y).isFilled());
-                        this.insertUserTemplateCell.executeUpdate();
+                        this.replaceUserTemplateCell.setInt(1, x);
+                        this.replaceUserTemplateCell.setInt(2, y);
+                        this.replaceUserTemplateCell.setBoolean(5, this.template.getCell(x, y).isFilled());
+                        this.replaceUserTemplateCell.executeUpdate();
                         continue;
                     } else {
                         throw e;
@@ -153,6 +170,12 @@ public class TemplateController implements TemplateControllerI {
                 this.setUserTemplateCell.setInt(2, x);
                 this.setUserTemplateCell.setInt(3, y);
                 this.setUserTemplateCell.executeUpdate();
+                */
+
+                this.replaceUserTemplateCell.setInt(1, x);
+                this.replaceUserTemplateCell.setInt(2, y);
+                this.replaceUserTemplateCell.setBoolean(5, this.template.getCell(x, y).isFilled());
+                this.replaceUserTemplateCell.executeUpdate();
 
                 if (!this.template.getCell(x, y).isFilled()) {
                     inProgress = true;
@@ -160,8 +183,7 @@ public class TemplateController implements TemplateControllerI {
             }
         }
 
-        replaceUserTemplate.setBoolean(3, inProgress);
-        replaceUserTemplate.setInt(4, stopwatch);
-        replaceUserTemplate.executeUpdate();
+        setUserTemplateInProgress.setBoolean(1, inProgress);
+        setUserTemplateInProgress.executeUpdate();
     }
 }
