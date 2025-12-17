@@ -20,6 +20,7 @@ public abstract class Menu {
      */
     public void display(){
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setResizable(false);
         frame.getContentPane().setBackground(new Color(181, 223, 202));
         frame.setSize(500,500);
         frame.setLayout(null);
