@@ -40,6 +40,6 @@ public class Account implements AccountI, Comparable<Account> {
      */
     @Override
     public int compareTo(Account other) {
-        return Integer.compare(other.score, this.score);
+        return Integer.compare(this.score, other.score);
     }
 }
