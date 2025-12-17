@@ -1,5 +1,5 @@
 package views;
-import controllers.StopwatchController;
+import controllers.*;
 import models.*;
 import java.sql.Connection;
 import java.util.*;
@@ -10,6 +10,7 @@ import javax.swing.Timer;
 import java.awt.*;
 import java.awt.event.*;
 import java.sql.SQLException;
+import java.sql.PreparedStatement;
 
 /*
  * This class represents the "Template" game
@@ -42,6 +43,8 @@ public class TemplateView extends Menu {
     public TemplateView(JFrame frame, Connection connection, AccountI account, TemplateI template) throws SQLException {
         super(frame, connection, account);
         this.template = template;
+
+        initializeUserTemplate();
         setupUI(account);
     }
 
@@ -89,6 +92,20 @@ public class TemplateView extends Menu {
         });
         addKeyBindings(panel);
     };
+
+    /**
+     * Initializes the user's progress for this template in the database
+     */
+    private void initializeUserTemplate() throws SQLException {
+        PreparedStatement insertUserTemplate = bigConnection.prepareStatement(
+                "INSERT INTO usertemplate (username, tname, inprogress, stopwatch) " +
+                        "VALUES (?, ?, 1, 0) " +
+                        "ON DUPLICATE KEY UPDATE inprogress = 1, stopwatch = 0;"
+        );
+        insertUserTemplate.setString(1, currentAccount.getUsername());
+        insertUserTemplate.setString(2, template.getName());
+        insertUserTemplate.executeUpdate();
+    }
 
     private void addKeyBindings(JComponent comp) {
         InputMap inputMap = comp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -224,6 +241,15 @@ public class TemplateView extends Menu {
         String message = "";
         if (isDone() && !autofilled) {
             message = "Great job! Where would you like to go next?";
+
+            if (stopwatchController != null) {
+                try {
+                    stopwatchController.markTemplateComplete();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+
         } else if (isDone() && autofilled) {
             message = "You cheated and your score will not be counted.\nWhere would you like to go next?";
         }
