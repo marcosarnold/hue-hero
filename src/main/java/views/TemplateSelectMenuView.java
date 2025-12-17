@@ -96,7 +96,7 @@ public class TemplateSelectMenuView extends Menu {
         // Add mouse listeners for click and hover effects
         templateTile.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
-            public void mouseClicked(java.awt.event.MouseEvent e) {
+            public void mouseReleased(java.awt.event.MouseEvent e) {
                 try {
                     toTemplate(template);
                 } catch (SQLException ex) {
