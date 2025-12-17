@@ -59,6 +59,7 @@ public class TemplateView extends Menu {
     public void setupUI(AccountI account) throws SQLException {
         createButtons();
         addSettingsButton();
+        addInstrButton();
         panel = new JPanel();
         panel.setLayout(new GridLayout(template.getWidth(), template.getHeight()));
         panel.setBounds(100, 75, 300, 300);
@@ -463,6 +464,17 @@ public class TemplateView extends Menu {
             dialog.setVisible(true);
         });
         frame.add(settingsButton);
+    }
+    private void addInstrButton() {
+        JButton instrButton = new JButton("i");
+        instrButton.setFont(new Font("Arial", Font.PLAIN, 18));
+        instrButton.setBounds(440, 60, 40, 40);
+        instrButton.setFocusPainted(false);
+        instrButton.addActionListener(e -> {
+            InstructionDialog dialog = new InstructionDialog(frame);
+            dialog.setVisible(true);
+        });
+        frame.add(instrButton);
     }
 
     private void toLB(){

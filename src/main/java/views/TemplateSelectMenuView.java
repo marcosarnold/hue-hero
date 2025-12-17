@@ -42,8 +42,16 @@ public class TemplateSelectMenuView extends Menu {
         title.setHorizontalAlignment(JLabel.CENTER);
         frame.add(title);
 
-        JButton backToSelectButton = new JButton("Back");
-        backToSelectButton.setBounds(10, 10, 100, 25);
+        ImageIcon arrowIconOG = new ImageIcon("assets/arrow.png");
+        Image arrow = arrowIconOG.getImage().getScaledInstance(75, 30, Image.SCALE_SMOOTH);
+        ImageIcon arrowIcon = new ImageIcon(arrow);
+
+        JButton backToSelectButton = new JButton(arrowIcon);
+        backToSelectButton.setFocusPainted(false);
+        backToSelectButton.setBorderPainted(false);
+        backToSelectButton.setContentAreaFilled(false);
+
+        backToSelectButton.setBounds(15, 15, 75, 30);
         frame.add(backToSelectButton);
         backToSelectButton.addActionListener(e -> toMainMenu());
 
@@ -64,7 +72,7 @@ public class TemplateSelectMenuView extends Menu {
     private JPanel createTemplateTile(TemplateI template, Color green) {
         // Load icon
         String templateName = template.getName().toLowerCase().trim();
-        ImageIcon image = new ImageIcon("assets/" + templateName + ".png");
+        ImageIcon image = new ImageIcon("assets/templates/" + templateName + ".png");
         Image scaledImage = image.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
         ImageIcon scaledIcon = new ImageIcon(scaledImage);
 
