@@ -15,7 +15,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-@Disabled
 public class StopwatchControllerTest {
     private static Connection connection;
     private StopwatchController stopwatchController;
