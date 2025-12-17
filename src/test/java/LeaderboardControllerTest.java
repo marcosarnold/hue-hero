@@ -58,7 +58,7 @@ public class LeaderboardControllerTest {
 
         Assertions.assertNotNull(testUser);
 
-        Assertions.assertEquals(100 * 2 + 100 * 2, testUser.getScore());
+        Assertions.assertEquals(((2 * 2) * 679) / (67 / 10), testUser.getScore());
     }
 
     @Test

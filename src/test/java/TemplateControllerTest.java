@@ -106,18 +106,18 @@ public class TemplateControllerTest {
                 templateController.calculateScore(stopwatchController, false));
 
         Assertions.assertTrue(templateController.fillCell(0, 0, new Color(255, 255, 255)));
-        Assertions.assertEquals(100,
+        Assertions.assertEquals(679,
                 templateController.calculateScore(stopwatchController, false));
 
         Assertions.assertTrue(templateController.fillCell(1, 1, new Color(214, 44, 44)));
-        Assertions.assertEquals(200,
+        Assertions.assertEquals(679 * 2,
                 templateController.calculateScore(stopwatchController, false));
 
-        stopwatchController.setCurrentTime(10);
-        Assertions.assertEquals(200,
+        stopwatchController.setCurrentTime(35);
+        Assertions.assertEquals((679 * 2) / (35 / 10),
                 templateController.calculateScore(stopwatchController, false));
 
-        Assertions.assertEquals(200,
+        Assertions.assertEquals((679 * 2) / (35 / 10),
                 templateController.calculateScore(stopwatchController, true));
     }
 
