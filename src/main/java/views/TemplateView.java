@@ -370,7 +370,7 @@ public class TemplateView extends Menu {
         }
     }
 
-    private void createButtons(){
+    private void createButtons() {
         //navigation to template selection
         backToSelectButton = new JButton("Back");
         backToSelectButton.setBounds(10, 10, 100, 25);
@@ -390,9 +390,20 @@ public class TemplateView extends Menu {
         zoomOut.addActionListener(e -> zoomOut());
         frame.add(zoomIn);
         frame.add(zoomOut);
+
         JButton autofill = new JButton("Autofill");
         autofill.setBounds(10, 45, 100, 25);
-        autofill.addActionListener(e -> autofill(colors));
+        autofill.addActionListener(e -> {
+            if (JOptionPane.showConfirmDialog(
+                    frame,
+                    "Are you sure you want to autofill the template?",
+                    "Confirm Autofill",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            ) == JOptionPane.YES_OPTION) {
+                autofill(colors);
+            }
+        });
         frame.add(autofill);
     }
 
