@@ -57,9 +57,14 @@ public class StopwatchController implements StopwatchControllerI {
             return cumulativeSecondsOnStopwatch;
         }
 
-        if (userActivity) {
+        boolean userWasInactive = false;
+
+        if (userIsInactive && userActivity) {
+            userWasInactive = true;
             this.userIsInactive = false;
-        } else {
+        }
+
+        if (!userActivity) {
             this.cumulativeSecondsSinceUserWasActive += (int)(Instant.now().getEpochSecond()
                     - this.timeOfLastStopwatchUpdate);
             if (cumulativeSecondsSinceUserWasActive >= 60) {
@@ -67,7 +72,9 @@ public class StopwatchController implements StopwatchControllerI {
             }
         }
 
-        cumulativeSecondsOnStopwatch += (int)(Instant.now().getEpochSecond() - this.timeOfLastStopwatchUpdate);
+        if (!userWasInactive) {
+            cumulativeSecondsOnStopwatch += (int) (Instant.now().getEpochSecond() - this.timeOfLastStopwatchUpdate);
+        }
         this.timeOfLastStopwatchUpdate = Instant.now().getEpochSecond();
         return cumulativeSecondsOnStopwatch;
     }
