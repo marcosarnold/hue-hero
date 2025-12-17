@@ -31,7 +31,7 @@ public class TemplateView extends Menu {
     private int colOffset = 0;
     private int viewRows;     // zoomed height
     private int viewCols;     // zoomed width
-
+    private boolean autofilled;
     /**
      * This method is a constructor for the Template View class
      * @param frame- the GUI frame to render the template on
@@ -223,7 +223,13 @@ public class TemplateView extends Menu {
     }
     private void popUpWindow() {
         String[] options = {"Template Selection", "Leaderboard"};
-        int choice = JOptionPane.showOptionDialog(frame, "Great job! Where would you like to go next?", "DONE", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+        String message = "";
+        if (isDone() && !autofilled) {
+            message = "Great job! Where would you like to go next?";
+        } else if (isDone() && autofilled) {
+            message = "You cheated and your score will not be counted.\nWhere would you like to go next?";
+        }
+        int choice = JOptionPane.showOptionDialog(frame, message, "DONE", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
         if (choice == 0) {
             try {
                 backToSelectListener();
@@ -276,6 +282,7 @@ public class TemplateView extends Menu {
      * @param panel the panel to add all the cells to
      */
     public void displayCells(Cell[][] theseCells, HashSet<Color> colors, JPanel panel){
+        int sz = template.getHeight() * template.getWidth();
         for(int i = 0; i < viewCols; i++){
             for(int j = 0; j < viewRows; j++){
 
@@ -303,6 +310,9 @@ public class TemplateView extends Menu {
                             cellPanel.setBackground(correctColor);
                             number.setVisible(false);
                             template.getCell(x,y).fill();
+                            if (getTemplateProgress() == (double) (sz - 1) / sz) {
+                                autofilled = false;
+                            }
                         }
                         if (isDone()) {
                             popUpWindow();
@@ -423,6 +433,30 @@ public class TemplateView extends Menu {
         zoomOut.addActionListener(e -> zoomOut());
         frame.add(zoomIn);
         frame.add(zoomOut);
+
+        JButton autofill = new JButton("autofill");
+        autofill.setBounds(10, 45, 100, 25);
+        autofill.addActionListener(e -> af(colors));
+        frame.add(autofill);
+    }
+
+    private void displayCells(Cell[][] cells, HashSet<Color> colors) {
+        panel.removeAll();
+        for (int i = 0; i < template.getHeight(); i++) {
+            for (int j = 0; j < template.getWidth(); j++) {
+                colors.add(cells[i][j].getColor());
+                JPanel cellPanel = new JPanel();
+                JLabel number = new JLabel(String.valueOf(cells[i][j].getNumber()));
+                cellPanel.add(number);
+                cellPanel.setBackground(Color.WHITE);
+                userActive = true;
+                Color correctColor = cells[i][j].getColor();
+                cellPanel.setBackground(correctColor);
+                number.setVisible(false);
+                panel.add(cellPanel);
+                panel.updateUI();
+            }
+        }
     }
 
     /**
@@ -525,4 +559,22 @@ public class TemplateView extends Menu {
         colOffset = Math.max(0, Math.min(colOffset, cells[0].length - viewCols));
     }
     // this is a comment
+
+    private void af(HashSet<Color> colors) {
+        System.out.println("af");
+        //AutoFill autofill = new AutoFill(template);
+        //autofill.fillDiagonally();
+        //template.getCell(0, 0).fill();
+        Cell[][] cells = new Cell[template.getHeight()][template.getWidth()];
+        for (int i = 0; i < template.getHeight(); i++) {
+            for (int j = 0; j < template.getWidth(); j++) {
+                cells[i][j] = (Cell) template.getCell(i, j);
+                template.getCell(j, i).fill();
+            }
+
+        }
+        autofilled = true;
+        displayCells(cells, colors);
+        popUpWindow();
+    }
 }

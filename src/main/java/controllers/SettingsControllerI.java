@@ -12,16 +12,26 @@ import java.sql.SQLException;
  */
 public interface SettingsControllerI {
     /**
-     * Set this user's settings.
-     * @param settings The desired settings.
+     * Gets if the stopwatch is enabled.
+     * @return True if the stopwatch is enabled.
      */
-    void setSettings(SettingsI settings) throws SQLException;
+    boolean getStopwatchIsEnabled();
 
     /**
-     * Get this user's settings.
-     * @return A settings object representing the current settings for the user whose account was passed into the
-     *         constructor of this object.
-     * @throws SQLException If something goes wrong with the database connection.
+     * Sets if the stopwatch is enabled.
+     * @param stopwatchIsEnabled True if the stopwatch is enabled.
      */
-    SettingsI getSettings() throws SQLException;
+    void setStopwatchIsEnabled(boolean stopwatchIsEnabled);
+
+    /**
+     * Gets if music is enabled.
+     * @return True if music is enabled.
+     */
+    boolean getMusicIsEnabled();
+
+    /**
+     * Sets if music is enabled.
+     * @param musicIsEnabled True if music is enabled.
+     */
+    void setMusicIsEnabled(boolean musicIsEnabled);
 }
