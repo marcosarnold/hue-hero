@@ -367,7 +367,7 @@ public class TemplateView extends Menu {
         JPanel colorButtons = new JPanel(new FlowLayout());
         JScrollPane scrollPane = new JScrollPane(colorButtons);
         scrollPane.setBounds(0, 390, 500, 150);
-        colorButtons.setBackground(new Color(181, 223, 202));
+        colorButtons.setBackground(new Color(180, 142, 174));
         ArrayList<Color> orderedColors = new ArrayList<>(colors);
         Collections.sort(orderedColors, (c1, c2) -> Integer.compare(colorToNumber.get(c1), colorToNumber.get(c2)));
         ButtonGroup colorButtonGroup = new ButtonGroup();
