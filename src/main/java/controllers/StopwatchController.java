@@ -21,9 +21,6 @@ public class StopwatchController implements StopwatchControllerI {
     private long timeOfLastStopwatchUpdate;
     private boolean userIsInactive;
     private final PreparedStatement setStopwatch;
-    private final PreparedStatement markComplete;
-    private final String templateName;
-    private final String username;
 
     /**
      * Creates a new StopwatchController.
@@ -42,14 +39,6 @@ public class StopwatchController implements StopwatchControllerI {
                 "REPLACE INTO usertemplate(username, tname, stopwatch) " +
                         "VALUES(?, ?, ?);"
         );
-
-        this.markComplete = connection.prepareStatement(
-                "UPDATE usertemplate " +
-                        "SET inprogress = 0 " +
-                        "WHERE tname = ? " +
-                        "AND username = ?;"
-        );
-
         setStopwatch.setString(2, template.getName());
         setStopwatch.setString(1, account.getUsername());
     }
