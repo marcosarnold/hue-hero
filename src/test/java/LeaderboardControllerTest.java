@@ -41,8 +41,8 @@ public class LeaderboardControllerTest {
         statement.executeUpdate();
 
         statement = connection.prepareStatement(
-                "REPLACE INTO usertemplate(username, tname, inprogress, stopwatch) " +
-                        "VALUES('test user', 'little baby test template', 0, 67);"
+                "REPLACE INTO usertemplate(username, tname, inprogress, stopwatch, usedautofill) " +
+                        "VALUES('test user', 'little baby test template', 0, 67, 0);"
         );
        statement.executeUpdate();
 
@@ -123,5 +123,40 @@ public class LeaderboardControllerTest {
                 "DROP TABLE usertemplatebackup;"
         );
         statement.executeUpdate();
+    }
+
+    @Test
+    void testAutoFill() throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(
+                "REPLACE INTO account(username) " +
+                        "VALUES('test user');"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "REPLACE INTO template(name, height, width, difficulty) " +
+                        "VALUES('little baby test template', 2, 2, 1);"
+        );
+        statement.executeUpdate();
+
+        statement = connection.prepareStatement(
+                "REPLACE INTO usertemplate(username, tname, inprogress, stopwatch, usedautofill) " +
+                        "VALUES('test user', 'little baby test template', 0, 67, 1);"
+        );
+        statement.executeUpdate();
+
+        LeaderboardController leaderboardController = new LeaderboardController(connection);
+        AccountI[] leaderboard = leaderboardController.getCurrentLeaderboard();
+
+        AccountI testUser = null;
+        for (AccountI account: leaderboard) {
+            if (account.getUsername().equals("test user")) {
+                testUser = account;
+            }
+        }
+
+        Assertions.assertNotNull(testUser);
+
+        Assertions.assertEquals(0, testUser.getScore());
     }
 }

@@ -114,6 +114,7 @@ public class ConnectionFactory {
                         "tname varchar(32) not null, " +
                         "inprogress bool not null, " +
                         "stopwatch int(5) not null, " +
+                        "usedautofill bool not null, " +
                         "FOREIGN KEY(username) REFERENCES account(username) ON UPDATE CASCADE ON DELETE CASCADE, " +
                         "FOREIGN KEY(tname) REFERENCES template(name) ON UPDATE CASCADE ON DELETE CASCADE, " +
                         "UNIQUE(username, tname));"

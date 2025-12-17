@@ -114,9 +114,9 @@ public class ConnectionFactoryTest {
             statement = connection.prepareStatement("DESCRIBE usertemplate;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"username", "tname", "inprogress", "stopwatch"};
-                String[] expectedTypes = {"varchar(32)", "varchar(32)", "tinyint(1)", "int"};
-                String[] expectedKeys = {"PRI", "PRI", "", ""};
+                String[] expectedFields = {"username", "tname", "inprogress", "stopwatch", "usedautofill"};
+                String[] expectedTypes = {"varchar(32)", "varchar(32)", "tinyint(1)", "int", "tinyint(1)"};
+                String[] expectedKeys = {"PRI", "PRI", "", "", ""};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "usertemplate");
             }
 

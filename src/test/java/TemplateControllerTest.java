@@ -117,7 +117,7 @@ public class TemplateControllerTest {
         Assertions.assertEquals((679 * 2) / (35 / 10),
                 templateController.calculateScore(stopwatchController, false));
 
-        Assertions.assertEquals((679 * 2) / (35 / 10),
+        Assertions.assertEquals(0,
                 templateController.calculateScore(stopwatchController, true));
     }
 
@@ -167,5 +167,65 @@ public class TemplateControllerTest {
         result = statement.executeQuery();
         result.next();
         Assertions.assertFalse(result.getBoolean("isfilled"));
+    }
+
+    @Test
+    void testCloseTemplateFilled() throws SQLException {
+        FakeStopwatchController stopwatchController = new FakeStopwatchController();
+        stopwatchController.setCurrentTime(35);
+
+        for (int x = 0; x < template.getWidth(); x++) {
+            for (int y = 0; y < template.getHeight(); y++) {
+                Assertions.assertTrue(templateController.fillCell(x, y, template.getCell(x, y).getColor()));
+            }
+        }
+
+        templateController.closeTemplate(stopwatchController, false);
+
+        PreparedStatement statement = connection.prepareStatement(
+                "SELECT inprogress,stopwatch,usedautofill " +
+                        "FROM usertemplate " +
+                        "WHERE username = ? " +
+                        "AND tname = ?;"
+        );
+        statement.setString(1, account.getUsername());
+        statement.setString(2, template.getName());
+
+        ResultSet result = statement.executeQuery();
+        result.next();
+
+        Assertions.assertFalse(result.getBoolean("inprogress"));
+        Assertions.assertEquals(35, result.getInt("stopwatch"));
+        Assertions.assertFalse(result.getBoolean("usedautofill"));
+    }
+
+    @Test
+    void testCloseTemplateAutoFilled() throws SQLException {
+        FakeStopwatchController stopwatchController = new FakeStopwatchController();
+        stopwatchController.setCurrentTime(35);
+
+        for (int x = 0; x < template.getWidth(); x++) {
+            for (int y = 0; y < template.getHeight(); y++) {
+                Assertions.assertTrue(templateController.fillCell(x, y, template.getCell(x, y).getColor()));
+            }
+        }
+
+        templateController.closeTemplate(stopwatchController, true);
+
+        PreparedStatement statement = connection.prepareStatement(
+                "SELECT inprogress,stopwatch,usedautofill " +
+                        "FROM usertemplate " +
+                        "WHERE username = ? " +
+                        "AND tname = ?;"
+        );
+        statement.setString(1, account.getUsername());
+        statement.setString(2, template.getName());
+
+        ResultSet result = statement.executeQuery();
+        result.next();
+
+        Assertions.assertFalse(result.getBoolean("inprogress"));
+        Assertions.assertEquals(35, result.getInt("stopwatch"));
+        Assertions.assertTrue(result.getBoolean("usedautofill"));
     }
 }
