@@ -1,29 +1,23 @@
 import controllers.ConnectionFactory;
-import io.github.cdimascio.dotenv.Dotenv;
-import models.Template;
 import models.TemplateI;
 import org.junit.jupiter.api.*;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
-import java.nio.BufferOverflowException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 // This is kinda gross, but it'll have to do
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class ConnectionFactoryTests {
+public class ConnectionFactoryTest {
     Connection connection;
 
     @Test
