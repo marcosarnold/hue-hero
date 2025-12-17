@@ -56,7 +56,10 @@ public class LeaderboardController implements LeaderboardControllerI {
 
         while (result.next()) {
             if (!result.getBoolean("inprogress")) {
-                int scoreForThisTemplate = (result.getInt("height") * 100) + (result.getInt("width") * 100);
+                int scoreForThisTemplate = (result.getInt("height") * result.getInt("width")) * 679;
+                if (result.getInt("stopwatch") != 0) {
+                    scoreForThisTemplate /= (result.getInt("stopwatch") / 10);
+                }
                 boolean isAlreadyInLeaderboard = false;
 
                 for (int i = 0; i < currentLeaderboardEntries; i++) {

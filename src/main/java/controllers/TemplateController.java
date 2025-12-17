@@ -91,11 +91,13 @@ public class TemplateController implements TemplateControllerI {
         for (int x = 0; x < this.template.getWidth(); x++) {
             for (int y = 0; y < this.template.getHeight(); y++) {
                 if (template.getCell(x, y).isFilled()) {
-                    score += 100;
+                    score += 679;
                 }
             }
         }
-        // TODO make time a factor
+        if (stopwatchController.getCurrentTime(false) != 0) {
+            score /= (stopwatchController.getCurrentTime(false) / 10);
+        }
         return score;
     }
 
