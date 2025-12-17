@@ -1,7 +1,10 @@
 package views;
+import controllers.MusicPlayer;
+import controllers.SettingsController;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
+import java.sql.SQLOutput;
 import java.util.*;
 import java.util.prefs.Preferences;
 
@@ -23,15 +26,16 @@ public class TemplateView extends Menu {
     private boolean userActive = false;
     private StopwatchController stopwatchController;
     private Cell[][] cells;
-    private int zoomFactor = 1;
     private HashSet<Color> colors;
     private JPanel panel;
     private Cell[][] zoom;
-    private int rowOffset = 0;    // viewport top-left
+    private int rowOffset = 0;
     private int colOffset = 0;
-    private int viewRows;     // zoomed height
-    private int viewCols;     // zoomed width
+    private int viewRows;
+    private int viewCols;
     private boolean autofilled;
+    private JButton backToSelectButton;
+
     /**
      * This method is a constructor for the Template View class
      * @param frame- the GUI frame to render the template on
@@ -63,12 +67,7 @@ public class TemplateView extends Menu {
         panel.setBounds(100, 75, 300, 300);
         colors = new HashSet<>();
         //displaying the cells on a panel
-        cells = new Cell[template.getHeight()][template.getWidth()];
-        for (int i = 0; i < template.getHeight(); i++) {
-            for (int j = 0; j < template.getWidth(); j++) {
-                cells[i][j] = (Cell) template.getCell(i, j);
-            }
-        }
+        cells = getCellArrayFromTemplate();
         zoom = cells;
         viewRows = cells.length;
         viewCols = cells[0].length;
@@ -90,99 +89,83 @@ public class TemplateView extends Menu {
             }
         });
         addKeyBindings(panel);
+        SettingsController sCtrl = new SettingsController(bigConnection, account);
+        if (sCtrl.getMusicIsEnabled()) {
+            MusicPlayer player = new MusicPlayer("assets/music", bigConnection, account);
+            player.playSongs(backToSelectButton, frame);
+        }
     };
 
-    private void addKeyBindings(JComponent comp) {
-        InputMap inputMap = comp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
-        ActionMap actionMap = comp.getActionMap();
-
-        // UP
+    private void getUpKey(InputMap inputMap, ActionMap actionMap) {
         inputMap.put(KeyStroke.getKeyStroke("pressed UP"), "UP");
         actionMap.put("UP", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                System.out.println("UP pressed");
                 rowOffset--;
                 offset();
-                for (int i = 0; i < viewRows; i++) {
-                    for (int j = 0; j < viewCols; j++) {
-                        zoom[i][j] = cells[i + rowOffset][j + colOffset];
-                    }
-                    System.out.println(Arrays.toString(zoom[i]));
-                }
-                panel.removeAll();
-                panel.setLayout(new GridLayout(viewRows, viewCols));
-                displayCells(zoom, colors, panel);
-                panel.revalidate();
-                panel.repaint();
+                moveZoom();
+                refreshPanel();
             }
         });
+    }
 
-        // DOWN
+    private void getDownKey(InputMap inputMap, ActionMap actionMap) {
         inputMap.put(KeyStroke.getKeyStroke("pressed DOWN"), "DOWN");
         actionMap.put("DOWN", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 rowOffset++;
                 offset();
-                System.out.println("DOWN pressed");
-                for (int i = 0; i < viewRows; i++) {
-                    for (int j = 0; j < viewCols; j++) {
-                        zoom[i][j] = cells[i + rowOffset][j + colOffset];
-                    }
-                    System.out.println(Arrays.toString(zoom[i]));
-                }
-                panel.removeAll();
-                panel.setLayout(new GridLayout(viewRows, viewCols));
-                displayCells(zoom, colors, panel);
-                panel.revalidate();
-                panel.repaint();
+                moveZoom();
+                refreshPanel();
             }
         });
+    }
 
-        // LEFT
+    private void getLeftKey(InputMap inputMap, ActionMap actionMap) {
         inputMap.put(KeyStroke.getKeyStroke("pressed LEFT"), "LEFT");
         actionMap.put("LEFT", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                System.out.println("LEFT pressed");
                 colOffset--;
                 offset();
-                for (int i = 0; i < viewRows; i++) {
-                    for (int j = 0; j < viewCols; j++) {
-                        zoom[i][j] = cells[i + rowOffset][j + colOffset];
-                    }
-                    System.out.println(Arrays.toString(zoom[i]));
-                }
-                panel.removeAll();
-                panel.setLayout(new GridLayout(viewRows, viewCols));
-                displayCells(zoom, colors, panel);
-                panel.revalidate();
-                panel.repaint();
+                moveZoom();
+                refreshPanel();
             }
         });
+    }
 
-        // RIGHT
+    private void getRightKey(InputMap inputMap, ActionMap actionMap) {
         inputMap.put(KeyStroke.getKeyStroke("pressed RIGHT"), "RIGHT");
         actionMap.put("RIGHT", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                System.out.println("RIGHT pressed");
                 colOffset++;
                 offset();
-                for (int i = 0; i < viewRows; i++) {
-                    for (int j = 0; j < viewCols; j++) {
-                        zoom[i][j] = cells[i + rowOffset][j + colOffset];
-                    }
-                    System.out.println(Arrays.toString(zoom[i]));
-                }
-                panel.removeAll();
-                panel.setLayout(new GridLayout(viewRows, viewCols));
-                displayCells(zoom, colors, panel);
-                panel.revalidate();
-                panel.repaint();
+                moveZoom();
+                refreshPanel();
             }
         });
+    }
+
+    private void moveZoom() {
+        zoom = new Cell[viewRows][viewCols];
+        for (int i = 0; i < viewRows; i++) {
+            for (int j = 0; j < viewCols; j++) {
+                zoom[i][j] = cells[i + rowOffset][j + colOffset];
+            }
+            System.out.println(Arrays.toString(zoom[i]));
+        }
+        System.out.println();
+    }
+
+    private void addKeyBindings(JComponent comp) {
+        InputMap inputMap = comp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap actionMap = comp.getActionMap();
+        getUpKey(inputMap, actionMap);
+        getDownKey(inputMap, actionMap);
+        getLeftKey(inputMap, actionMap);
+        getRightKey(inputMap ,actionMap);
     }
 
     /**
@@ -285,31 +268,35 @@ public class TemplateView extends Menu {
         int sz = template.getHeight() * template.getWidth();
         for(int i = 0; i < viewCols; i++){
             for(int j = 0; j < viewRows; j++){
-
                 colors.add(theseCells[i][j].getColor());
                 JPanel cellPanel = new JPanel();
-                JLabel number = new JLabel(String.valueOf(template.getCell(i,j).getNumber()));
+                JLabel number = new JLabel(String.valueOf(template.getCell(i + rowOffset, j + colOffset).getNumber()));
                 cellPanel.add(number);
                 cellPanel.setBackground(Color.WHITE);
                 final int x = i;
                 final int y = j;
-                if (theseCells[i][j].isFilled() && theseCells.length * theseCells[0].length == zoom.length * zoom[0].length) {
+                if (theseCells[i][j].isFilled()){// && theseCells.length * theseCells[0].length == zoom.length * zoom[0].length) {
+                //if (Arrays.deepEquals(theseCells, cells)) {
                     cellPanel.setBackground(theseCells[i][j].getColor());
                     number.setVisible(false);
                     theseCells[x][y].fill();
-                    cells[x][y].fill();
+                    //cells[x][y].fill();
                 }
+
+
                 //changing the color of the cell when clicked
                 //if the selected color matches the correct color of the cell
                 cellPanel.addMouseListener(new MouseAdapter() {
                     public void mouseReleased(MouseEvent e) {
                         userActive = true;
-                        Color correctColor = template.getCell(x,y).getColor();
+                        Color correctColor = template.getCell(x + rowOffset, y + colOffset).getColor();
+                        System.out.println(selectedColor + " " + correctColor);
                         if (selectedColor == null) return;
                         if (selectedColor.equals(correctColor)) {
                             cellPanel.setBackground(correctColor);
                             number.setVisible(false);
-                            template.getCell(x,y).fill();
+                            template.getCell(x + rowOffset, y + colOffset).fill();
+                            theseCells[x][y].fill();
                             if (getTemplateProgress() == (double) (sz - 1) / sz) {
                                 autofilled = false;
                             }
@@ -346,6 +333,11 @@ public class TemplateView extends Menu {
         for(Color c:orderedColors){
             int num = colorToNumber.get(c);
             JRadioButton colorSelector = new CircleRadioButton(c, num);
+            InputMap im = colorSelector.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+            im.put(KeyStroke.getKeyStroke("RIGHT"), "none");
+            im.put(KeyStroke.getKeyStroke("LEFT"), "none");
+            im.put(KeyStroke.getKeyStroke("UP"), "none");
+            im.put(KeyStroke.getKeyStroke("DOWN"), "none");
             colorSelector.setOpaque(false);
             colorSelector.setFocusPainted(false);
             colorSelector.setPreferredSize(new Dimension(60,60));
@@ -355,6 +347,7 @@ public class TemplateView extends Menu {
         }
         frame.add(colorButtons, BorderLayout.SOUTH);
     }
+
     /**
      * This class inherits JRadioButton and allows the GUI to display the
      * radio buttons as circles with the corresponding number and color inside
@@ -401,11 +394,11 @@ public class TemplateView extends Menu {
             String text = String.valueOf(number);
             int tx = getWidth()/2 - fm.stringWidth(text)/2;
             int ty = 37;
-            System.out.print(ty);
             g2.drawString(text, tx, ty);
             g2.dispose();
         }
     }
+
     /**
      * This method creates the changing menu buttons for the Template View,
      * including navigation to the Settings, Leaderboard, and TemplateSelect
@@ -413,7 +406,7 @@ public class TemplateView extends Menu {
      */
     public void createButtons(){
         //navigation to template selection
-        JButton backToSelectButton = new JButton("Back");
+        backToSelectButton = new JButton("Back");
         backToSelectButton.setBounds(10, 10, 100, 25);
         backToSelectButton.addActionListener(e -> {
             try {
@@ -423,8 +416,6 @@ public class TemplateView extends Menu {
             }
         });
         frame.add(backToSelectButton);
-
-        //settingsButton.setBounds(440, 10, 40, 40);
         JButton zoomIn = new JButton("+");
         JButton zoomOut = new JButton("-");
         zoomIn.setBounds(440, 190, 40, 40);
@@ -433,10 +424,9 @@ public class TemplateView extends Menu {
         zoomOut.addActionListener(e -> zoomOut());
         frame.add(zoomIn);
         frame.add(zoomOut);
-
-        JButton autofill = new JButton("autofill");
+        JButton autofill = new JButton("Autofill");
         autofill.setBounds(10, 45, 100, 25);
-        autofill.addActionListener(e -> af(colors));
+        autofill.addActionListener(e -> autofill(colors));
         frame.add(autofill);
     }
 
@@ -488,12 +478,10 @@ public class TemplateView extends Menu {
         settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
         settingsButton.setBounds(440, 10, 40, 40);
         settingsButton.setFocusPainted(false);
-
         settingsButton.addActionListener(e -> {
             SettingsDialog dialog = new SettingsDialog(frame, currentAccount.getUsername());
             dialog.setVisible(true);
         });
-
         frame.add(settingsButton);
     }
 
@@ -508,73 +496,61 @@ public class TemplateView extends Menu {
         frame.repaint();
     }
 
-
     private void zoomOut() {
-        System.out.println("o");
         if (viewRows >= cells.length && viewCols >= cells[0].length) {
             return;
         }
         viewRows = Math.min(cells.length, viewRows * 2);
         viewCols = Math.min(cells[0].length, viewCols * 2);
         offset();
-        zoom = new Cell[viewRows][viewCols];
-        for (int i = 0; i < viewRows; i++) {
-            for (int j = 0; j < viewCols; j++) {
-                zoom[i][j] = cells[i + rowOffset][j + colOffset];
-            }
-            System.out.println(Arrays.toString(zoom[i]));
-        }
-        panel.removeAll();
-        panel.setLayout(new GridLayout(viewRows, viewCols));
-        displayCells(zoom, colors, panel);
-        panel.revalidate();
+        moveZoom();
+        refreshPanel();
     }
 
-
     private void zoomIn() {
-        System.out.println("i");
         if (viewRows <= 1 || viewCols <= 1) {
             return;
         }
         viewRows = Math.max(1, viewRows / 2);
         viewCols = Math.max(1, viewCols / 2);
         offset();
-        zoom = new Cell[viewRows][viewCols];
-        for (int i = 0; i < viewRows; i++) {
-            for (int j = 0; j < viewCols; j++) {
-                zoom[i][j] = cells[i + rowOffset][j + colOffset];
-            }
-            System.out.println(Arrays.toString(zoom[i]));
-        }
-        panel.removeAll();
-        panel.setLayout(new GridLayout(viewRows, viewCols));
-        System.out.println(viewRows + " " + viewCols);
-        displayCells(zoom, colors, panel);
-        panel.revalidate();
-        panel.repaint();
+        moveZoom();
+        refreshPanel();
     }
 
     private void offset() {
         rowOffset = Math.max(0, Math.min(rowOffset, cells.length - viewRows));
         colOffset = Math.max(0, Math.min(colOffset, cells[0].length - viewCols));
     }
-    // this is a comment
 
-    private void af(HashSet<Color> colors) {
-        System.out.println("af");
-        //AutoFill autofill = new AutoFill(template);
-        //autofill.fillDiagonally();
-        //template.getCell(0, 0).fill();
+    private void autofill(HashSet<Color> colors) {
         Cell[][] cells = new Cell[template.getHeight()][template.getWidth()];
         for (int i = 0; i < template.getHeight(); i++) {
             for (int j = 0; j < template.getWidth(); j++) {
                 cells[i][j] = (Cell) template.getCell(i, j);
-                template.getCell(j, i).fill();
+                template.getCell(j, i).fill(); // not the same as getCellArrayFromTemplate
             }
-
         }
         autofilled = true;
         displayCells(cells, colors);
         popUpWindow();
+    }
+
+    private Cell[][] getCellArrayFromTemplate() {
+        Cell[][] cells = new Cell[template.getHeight()][template.getWidth()];
+        for (int i = 0; i < template.getHeight(); i++) {
+            for (int j = 0; j < template.getWidth(); j++) {
+                cells[i][j] = (Cell) template.getCell(i, j);
+            }
+        }
+        return cells;
+    }
+
+    private void refreshPanel() {
+        panel.removeAll();
+        panel.setLayout(new GridLayout(viewRows, viewCols));
+        displayCells(zoom, colors, panel);
+        panel.revalidate();
+        panel.repaint();
     }
 }
