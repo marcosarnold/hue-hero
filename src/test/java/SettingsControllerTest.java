@@ -33,11 +33,10 @@ public class SettingsControllerTest {
         AccountI testUser = userManagementController.getAccount(username);
         SettingsController settingsController = new SettingsController(connection, testUser);
 
-        SettingsI settings = new Settings(true);
-        settingsController.setSettings(settings);
+        settingsController.setSettings(true, true);
 
         PreparedStatement statement = connection.prepareStatement(
-                "SELECT username,showstopwatch " +
+                "SELECT username,showstopwatch,musicenabled " +
                         "FROM settings " +
                         "WHERE username = ?;"
         );
@@ -47,5 +46,6 @@ public class SettingsControllerTest {
         result.next();
         Assertions.assertEquals(username, result.getString("username"));
         Assertions.assertTrue(result.getBoolean("showstopwatch"));
+        Assertions.assertTrue(result.getBoolean("musicenabled"));
     }
 }

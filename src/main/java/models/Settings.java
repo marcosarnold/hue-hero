@@ -2,12 +2,14 @@ package models;
 
 public class Settings implements SettingsI {
     private boolean stopwatch;
+    private boolean musicIsEnabled;
 
     /**
      * @param stopwatch the boolean status for the stopwatch
      */
-    public Settings(boolean stopwatch) {
+    public Settings(boolean stopwatch, boolean musicIsEnabled) {
         this.stopwatch = stopwatch;
+        this.musicIsEnabled = musicIsEnabled;
     }
 
     /**
@@ -24,6 +26,6 @@ public class Settings implements SettingsI {
      */
     @Override
     public boolean getMusicIsEnabled() {
-        return false;
+        return this.musicIsEnabled;
     }
 }

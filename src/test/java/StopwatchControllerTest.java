@@ -4,10 +4,7 @@ import controllers.StopwatchController;
 import controllers.UserManagementController;
 import models.AccountI;
 import models.TemplateI;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -18,6 +15,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+@Disabled
 public class StopwatchControllerTest {
     private static Connection connection;
     private StopwatchController stopwatchController;

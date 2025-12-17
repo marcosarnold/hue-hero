@@ -6,6 +6,7 @@ import models.SettingsI;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
@@ -18,6 +19,8 @@ public class SettingsController implements SettingsControllerI {
     AccountI account;
     Connection connection;
     PreparedStatement setAccountSettings;
+    PreparedStatement getAccountSettings;
+    PreparedStatement initializeAccountSettings;
 
     /**
      * Creates a new SettingsController.
@@ -29,72 +32,67 @@ public class SettingsController implements SettingsControllerI {
     public SettingsController(Connection connection, AccountI account) throws SQLException {
         this.connection = connection;
         this.account = account;
+
         setAccountSettings = this.connection.prepareStatement(
-                "REPLACE INTO settings(username, showstopwatch) " +
-                        "VALUES(?, ?);"
+                "REPLACE INTO settings(username, showstopwatch, musicenabled) " +
+                        "VALUES(?, ?, ?);"
         );
         setAccountSettings.setString(1, account.getUsername());
-    }
 
-    /**
-     * Set this user's settings.
-     *
-     * @param settings The desired settings.
-     * @throws SQLException If something goes wrong with the connection to the database.
-     */
-    public void setSettings(SettingsI settings) throws SQLException {
-        setAccountSettings.setBoolean(2, settings.getStopwatchIsEnabled());
-        setAccountSettings.executeUpdate();
-    }
+        getAccountSettings = this.connection.prepareStatement(
+                "SELECT showstopwatch,musicenabled " +
+                        "FROM settings " +
+                        "WHERE username = ?;"
+        );
+        getAccountSettings.setString(1, account.getUsername());
 
-    /**
-     * Get this user's settings.
-     *
-     * @return A settings object representing the current settings for the user whose account was passed into the
-     * constructor of this object.
-     * @throws SQLException If something goes wrong with the database connection.
-     */
-    public SettingsI getSettings() throws SQLException {
-        return new Settings(false);
+        initializeAccountSettings = connection.prepareStatement(
+                "INSERT IGNORE INTO settings(username,showstopwatch,musicenabled) " +
+                        "VALUES(?, ?, ?);"
+        );
+        initializeAccountSettings.setString(1, account.getUsername());
+        initializeAccountSettings.setBoolean(2, false);
+        initializeAccountSettings.setBoolean(3, false);
+        initializeAccountSettings.executeUpdate();
     }
 
     /**
      * Gets if the stopwatch is enabled.
      *
      * @return True if the stopwatch is enabled.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
     @Override
-    public boolean getStopwatchIsEnabled() {
-        return false;
+    public boolean getStopwatchIsEnabled() throws SQLException {
+        ResultSet result = getAccountSettings.executeQuery();
+        result.next();
+        return result.getBoolean("showstopwatch");
     }
 
     /**
-     * Sets if the stopwatch is enabled.
+     * Sets this user's settings.
      *
      * @param stopwatchIsEnabled True if the stopwatch is enabled.
+     * @param musicIsEnabled     True if music is enabled.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
     @Override
-    public void setStopwatchIsEnabled(boolean stopwatchIsEnabled) {
-
+    public void setSettings(boolean stopwatchIsEnabled, boolean musicIsEnabled) throws SQLException {
+        setAccountSettings.setBoolean(2, stopwatchIsEnabled);
+        setAccountSettings.setBoolean(3, musicIsEnabled);
+        setAccountSettings.executeUpdate();
     }
 
     /**
      * Gets if music is enabled.
      *
      * @return True if music is enabled.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
     @Override
-    public boolean getMusicIsEnabled() {
-        return false;
-    }
-
-    /**
-     * Sets if music is enabled.
-     *
-     * @param musicIsEnabled True if music is enabled.
-     */
-    @Override
-    public void setMusicIsEnabled(boolean musicIsEnabled) {
-
+    public boolean getMusicIsEnabled() throws SQLException {
+        ResultSet result = getAccountSettings.executeQuery();
+        result.next();
+        return result.getBoolean("musicenabled");
     }
 }
