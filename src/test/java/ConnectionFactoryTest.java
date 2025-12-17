@@ -96,9 +96,9 @@ public class ConnectionFactoryTest {
             statement = connection.prepareStatement("DESCRIBE settings;");
             columns = statement.executeQuery();
             {
-                String[] expectedFields = {"showstopwatch", "username"};
-                String[] expectedTypes = {"tinyint(1)", "varchar(32)"};
-                String[] expectedKeys = {"", "PRI"};
+                String[] expectedFields = {"showstopwatch", "musicenabled", "username"};
+                String[] expectedTypes = {"tinyint(1)", "tinyint(1)", "varchar(32)"};
+                String[] expectedKeys = {"", "", "PRI"};
                 checkColumns(columns, expectedFields, expectedTypes, expectedKeys, "settings");
             }
 

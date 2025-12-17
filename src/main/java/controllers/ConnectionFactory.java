@@ -100,6 +100,7 @@ public class ConnectionFactory {
         statement = connection.prepareStatement(
                 "CREATE TABLE IF NOT EXISTS settings(" +
                         "showstopwatch bool not null, " +
+                        "musicenabled bool not null, " +
                         "username varchar(32) not null, " +
                         "FOREIGN KEY(username) REFERENCES account(username) ON UPDATE CASCADE ON DELETE CASCADE, " +
                         "UNIQUE(username));"

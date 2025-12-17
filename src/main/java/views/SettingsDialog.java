@@ -1,5 +1,6 @@
 package views;
 
+import javax.print.attribute.standard.JobMessageFromOperator;
 import javax.swing.*;
 import java.awt.*;
 import controllers.SettingsController;
@@ -46,7 +47,11 @@ public class SettingsDialog extends JDialog {
         JButton closeButton = new JButton("Close");
         closeButton.setBounds(90, 160, 120, 35);
         closeButton.addActionListener(e -> {
-            saveSettings(competitiveSwitch, musicSwitch);
+            try {
+                saveSettings(competitiveSwitch, musicSwitch);
+            } catch (SQLException error) {
+                JOptionPane.showMessageDialog(parent, "Database error! Could not save settings!", "Error", JOptionPane.ERROR_MESSAGE);
+            }
             dispose();});
         add(closeButton);
     }
@@ -56,8 +61,9 @@ public class SettingsDialog extends JDialog {
      * @param competitive: the JCheckBox for the competitive mode setting
      * @param music: the JCheckBox for the music mode setting
      */
-    private void saveSettings(JCheckBox competitive, JCheckBox music) {
-        controller.setStopwatchIsEnabled(competitive.isSelected());
-        controller.setMusicIsEnabled(music.isSelected());
+    private void saveSettings(JCheckBox competitive, JCheckBox music) throws SQLException {
+        // controller.setStopwatchIsEnabled(competitive.isSelected());
+        // controller.setMusicIsEnabled(music.isSelected());
+        controller.setSettings(competitive.isSelected(), music.isSelected());
     }
 }

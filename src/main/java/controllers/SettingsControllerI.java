@@ -14,24 +14,22 @@ public interface SettingsControllerI {
     /**
      * Gets if the stopwatch is enabled.
      * @return True if the stopwatch is enabled.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
-    boolean getStopwatchIsEnabled();
+    boolean getStopwatchIsEnabled() throws SQLException;
 
     /**
-     * Sets if the stopwatch is enabled.
+     * Sets this user's settings.
      * @param stopwatchIsEnabled True if the stopwatch is enabled.
+     * @param musicIsEnabled True if music is enabled.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
-    void setStopwatchIsEnabled(boolean stopwatchIsEnabled);
+    void setSettings(boolean stopwatchIsEnabled, boolean musicIsEnabled) throws SQLException;
 
     /**
      * Gets if music is enabled.
      * @return True if music is enabled.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
-    boolean getMusicIsEnabled();
-
-    /**
-     * Sets if music is enabled.
-     * @param musicIsEnabled True if music is enabled.
-     */
-    void setMusicIsEnabled(boolean musicIsEnabled);
+    boolean getMusicIsEnabled() throws SQLException;
 }
