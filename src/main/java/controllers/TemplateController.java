@@ -52,8 +52,8 @@ public class TemplateController implements TemplateControllerI {
         setUserTemplateInProgress.setString(3, template.getName());
 
         replaceUserTemplate = connection.prepareStatement(
-                "REPLACE INTO usertemplate(username, tname, inprogress, stopwatch) " +
-                        "VALUES(?, ?, ?, ?);"
+                "REPLACE INTO usertemplate(username, tname, inprogress, stopwatch, usedautofill) " +
+                        "VALUES(?, ?, ?, ?, ?);"
         );
         replaceUserTemplate.setString(1, account.getUsername());
         replaceUserTemplate.setString(2, template.getName());
@@ -87,6 +87,10 @@ public class TemplateController implements TemplateControllerI {
      */
     @Override
     public int calculateScore(StopwatchControllerI stopwatchController, boolean usedAutofill) {
+        if (usedAutofill) {
+            return 0;
+        }
+
         int score = 0;
         for (int x = 0; x < this.template.getWidth(); x++) {
             for (int y = 0; y < this.template.getHeight(); y++) {
@@ -118,6 +122,7 @@ public class TemplateController implements TemplateControllerI {
 
         replaceUserTemplate.setBoolean(3, false); // default value, will replace in a minute
         replaceUserTemplate.setInt(4, stopwatch);
+        replaceUserTemplate.setBoolean(5, usedAutofill);
         replaceUserTemplate.executeUpdate();
 
         for (int x = 0; x < this.template.getWidth(); x++) {

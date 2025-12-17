@@ -28,7 +28,7 @@ public class LeaderboardController implements LeaderboardControllerI {
     public LeaderboardController(Connection connection) throws SQLException {
 
         getTemplateProgresses = connection.prepareStatement(
-                "SELECT username,height,width,inprogress,stopwatch " +
+                "SELECT username,height,width,inprogress,stopwatch,usedautofill " +
                         "FROM usertemplate JOIN template " +
                         "ON tname = name;"
         );
@@ -59,6 +59,9 @@ public class LeaderboardController implements LeaderboardControllerI {
                 int scoreForThisTemplate = (result.getInt("height") * result.getInt("width")) * 679;
                 if (result.getInt("stopwatch") != 0) {
                     scoreForThisTemplate /= (result.getInt("stopwatch") / 10);
+                }
+                if (result.getBoolean("usedautofill")) {
+                    scoreForThisTemplate = 0;
                 }
                 boolean isAlreadyInLeaderboard = false;
 
