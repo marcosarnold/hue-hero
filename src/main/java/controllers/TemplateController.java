@@ -33,29 +33,6 @@ public class TemplateController implements TemplateControllerI {
      */
     public TemplateController(Connection connection, TemplateI template, AccountI account) throws SQLException {
         this.template = template;
-        /*
-        setUserTemplateCell = connection.prepareStatement(
-                "UPDATE usertemplatecell " +
-                        "SET isfilled=? " +
-                        "WHERE x=?" +
-                        "AND y=?" +
-                        "AND username=?" +
-                        "AND tname = ?;"
-        );
-        setUserTemplateCell.setString(4, account.getUsername());
-        setUserTemplateCell.setString(5, template.getName());
-
-        getUserTemplateCell = connection.prepareStatement(
-                "SELECT isfilled " +
-                        "FROM usertemplatecell " +
-                        "WHERE x=? " +
-                        "AND y=? " +
-                        "AND username=? " +
-                        "AND tname=?;"
-        );
-        getUserTemplateCell.setString(3, account.getUsername());
-        getUserTemplateCell.setString(4, template.getName());
-        */
 
         replaceUserTemplateCell = connection.prepareStatement(
                 "REPLACE " +
@@ -143,35 +120,6 @@ public class TemplateController implements TemplateControllerI {
 
         for (int x = 0; x < this.template.getWidth(); x++) {
             for (int y = 0; y < this.template.getHeight(); y++) {
-                /*
-                this.getUserTemplateCell.setInt(1, x);
-                this.getUserTemplateCell.setInt(2, y);
-                ResultSet getUserTemplateCellResult = getUserTemplateCell.executeQuery();
-                getUserTemplateCellResult.next();
-                // There may be a way to do this without exceptions, which may be more efficient because unspooling the
-                // stack takes a while and which would almost certainly be more readable, but this way should work.
-                // TODO since insertUserTemplateCell is actually a REPLACE statement now, we can get rid of the gross
-                // TODO exception thing
-                try {
-                    getUserTemplateCellResult.getBoolean(1);
-                } catch (SQLException e) {
-                    if (e.getMessage().equals("Illegal operation on empty result set.")) {
-                        this.replaceUserTemplateCell.setInt(1, x);
-                        this.replaceUserTemplateCell.setInt(2, y);
-                        this.replaceUserTemplateCell.setBoolean(5, this.template.getCell(x, y).isFilled());
-                        this.replaceUserTemplateCell.executeUpdate();
-                        continue;
-                    } else {
-                        throw e;
-                    }
-                }
-
-                this.setUserTemplateCell.setBoolean(1, this.template.getCell(x, y).isFilled());
-                this.setUserTemplateCell.setInt(2, x);
-                this.setUserTemplateCell.setInt(3, y);
-                this.setUserTemplateCell.executeUpdate();
-                */
-
                 this.replaceUserTemplateCell.setInt(1, x);
                 this.replaceUserTemplateCell.setInt(2, y);
                 this.replaceUserTemplateCell.setBoolean(5, this.template.getCell(x, y).isFilled());
