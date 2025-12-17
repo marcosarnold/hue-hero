@@ -492,7 +492,12 @@ public class TemplateView extends Menu {
         settingsButton.setFocusPainted(false);
 
         settingsButton.addActionListener(e -> {
-            SettingsDialog dialog = new SettingsDialog(frame, currentAccount.getUsername());
+            SettingsDialog dialog = null;
+            try {
+                dialog = new SettingsDialog(frame, currentAccount, bigConnection);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
             dialog.setVisible(true);
         });
 

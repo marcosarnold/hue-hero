@@ -3,7 +3,10 @@ package views;
 import javax.swing.*;
 import java.awt.*;
 import controllers.SettingsController;
-import java.util.prefs.Preferences;
+import models.AccountI;
+
+import java.sql.Connection;
+import java.sql.SQLException;
 
 /*
  * This class creates a JDialog for the user to set their preferred settings
@@ -14,10 +17,12 @@ public class SettingsDialog extends JDialog {
     /**
      * This method is a constructor for the SettingsDialog class
      * @param parent - the frame to create the JDialog on
-     * @param username - the name the user has currently signed in as
+     * @param account - the account the user has currently signed in as
+     * @param connection - the connection to the MySQL database
      */
-    public SettingsDialog(JFrame parent, String username) {
+    public SettingsDialog(JFrame parent, AccountI account, Connection connection) throws SQLException {
         super(parent, "Settings", true);// modal dialog
+        controller = new SettingsController(connection, account);
 
         setSize(300, 250);
         setLocationRelativeTo(parent);
