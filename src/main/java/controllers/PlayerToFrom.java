@@ -21,8 +21,8 @@ public class PlayerToFrom extends Player {
     /**
      * Allows the user to play segments of an mp3
      * @param in the mp3 file
-     * @param startFrame
-     * @param endFrame
+     * @param startFrame the starting frame of the audio
+     * @param endFrame the ending frame of the audio
      * @return true if finished successfully
      * @throws JavaLayerException
      */

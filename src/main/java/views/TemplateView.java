@@ -4,6 +4,7 @@ import controllers.SettingsController;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
+import java.sql.SQLOutput;
 import java.util.*;
 import java.util.prefs.Preferences;
 
@@ -100,11 +101,7 @@ public class TemplateView extends Menu {
             public void actionPerformed(ActionEvent e) {
                 rowOffset--;
                 offset();
-                for (int i = 0; i < viewRows; i++) {
-                    for (int j = 0; j < viewCols; j++) {
-                        zoom[i][j] = cells[i + rowOffset][j + colOffset];
-                    }
-                }
+                moveZoom();
                 refreshPanel();
             }
         });
@@ -117,11 +114,7 @@ public class TemplateView extends Menu {
             public void actionPerformed(ActionEvent e) {
                 rowOffset++;
                 offset();
-                for (int i = 0; i < viewRows; i++) {
-                    for (int j = 0; j < viewCols; j++) {
-                        zoom[i][j] = cells[i + rowOffset][j + colOffset];
-                    }
-                }
+                moveZoom();
                 refreshPanel();
             }
         });
@@ -134,11 +127,7 @@ public class TemplateView extends Menu {
             public void actionPerformed(ActionEvent e) {
                 colOffset--;
                 offset();
-                for (int i = 0; i < viewRows; i++) {
-                    for (int j = 0; j < viewCols; j++) {
-                        zoom[i][j] = cells[i + rowOffset][j + colOffset];
-                    }
-                }
+                moveZoom();
                 refreshPanel();
             }
         });
@@ -151,15 +140,23 @@ public class TemplateView extends Menu {
             public void actionPerformed(ActionEvent e) {
                 colOffset++;
                 offset();
-                for (int i = 0; i < viewRows; i++) {
-                    for (int j = 0; j < viewCols; j++) {
-                        zoom[i][j] = cells[i + rowOffset][j + colOffset];
-                    }
-                }
+                moveZoom();
                 refreshPanel();
             }
         });
     }
+
+    private void moveZoom() {
+        zoom = new Cell[viewRows][viewCols];
+        for (int i = 0; i < viewRows; i++) {
+            for (int j = 0; j < viewCols; j++) {
+                zoom[i][j] = cells[i + rowOffset][j + colOffset];
+            }
+            System.out.println(Arrays.toString(zoom[i]));
+        }
+        System.out.println();
+    }
+
     private void addKeyBindings(JComponent comp) {
         InputMap inputMap = comp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
         ActionMap actionMap = comp.getActionMap();
@@ -269,31 +266,35 @@ public class TemplateView extends Menu {
         int sz = template.getHeight() * template.getWidth();
         for(int i = 0; i < viewCols; i++){
             for(int j = 0; j < viewRows; j++){
-
                 colors.add(theseCells[i][j].getColor());
                 JPanel cellPanel = new JPanel();
-                JLabel number = new JLabel(String.valueOf(template.getCell(i,j).getNumber()));
+                JLabel number = new JLabel(String.valueOf(template.getCell(i + rowOffset, j + colOffset).getNumber()));
                 cellPanel.add(number);
                 cellPanel.setBackground(Color.WHITE);
                 final int x = i;
                 final int y = j;
-                if (theseCells[i][j].isFilled() && theseCells.length * theseCells[0].length == zoom.length * zoom[0].length) {
+                if (theseCells[i][j].isFilled()){// && theseCells.length * theseCells[0].length == zoom.length * zoom[0].length) {
+                //if (Arrays.deepEquals(theseCells, cells)) {
                     cellPanel.setBackground(theseCells[i][j].getColor());
                     number.setVisible(false);
                     theseCells[x][y].fill();
-                    cells[x][y].fill();
+                    //cells[x][y].fill();
                 }
+
+
                 //changing the color of the cell when clicked
                 //if the selected color matches the correct color of the cell
                 cellPanel.addMouseListener(new MouseAdapter() {
                     public void mouseReleased(MouseEvent e) {
                         userActive = true;
-                        Color correctColor = template.getCell(x,y).getColor();
+                        Color correctColor = template.getCell(x + rowOffset, y + colOffset).getColor();
+                        System.out.println(selectedColor + " " + correctColor);
                         if (selectedColor == null) return;
                         if (selectedColor.equals(correctColor)) {
                             cellPanel.setBackground(correctColor);
                             number.setVisible(false);
-                            template.getCell(x,y).fill();
+                            template.getCell(x + rowOffset, y + colOffset).fill();
+                            theseCells[x][y].fill();
                             if (getTemplateProgress() == (double) (sz - 1) / sz) {
                                 autofilled = false;
                             }
@@ -330,6 +331,11 @@ public class TemplateView extends Menu {
         for(Color c:orderedColors){
             int num = colorToNumber.get(c);
             JRadioButton colorSelector = new CircleRadioButton(c, num);
+            InputMap im = colorSelector.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+            im.put(KeyStroke.getKeyStroke("RIGHT"), "none");
+            im.put(KeyStroke.getKeyStroke("LEFT"), "none");
+            im.put(KeyStroke.getKeyStroke("UP"), "none");
+            im.put(KeyStroke.getKeyStroke("DOWN"), "none");
             colorSelector.setOpaque(false);
             colorSelector.setFocusPainted(false);
             colorSelector.setPreferredSize(new Dimension(60,60));
@@ -386,7 +392,6 @@ public class TemplateView extends Menu {
             String text = String.valueOf(number);
             int tx = getWidth()/2 - fm.stringWidth(text)/2;
             int ty = 37;
-            System.out.print(ty);
             g2.drawString(text, tx, ty);
             g2.dispose();
         }
@@ -493,12 +498,7 @@ public class TemplateView extends Menu {
         viewRows = Math.min(cells.length, viewRows * 2);
         viewCols = Math.min(cells[0].length, viewCols * 2);
         offset();
-        zoom = new Cell[viewRows][viewCols];
-        for (int i = 0; i < viewRows; i++) {
-            for (int j = 0; j < viewCols; j++) {
-                zoom[i][j] = cells[i + rowOffset][j + colOffset];
-            }
-        }
+        moveZoom();
         refreshPanel();
     }
 
@@ -509,12 +509,7 @@ public class TemplateView extends Menu {
         viewRows = Math.max(1, viewRows / 2);
         viewCols = Math.max(1, viewCols / 2);
         offset();
-        zoom = new Cell[viewRows][viewCols];
-        for (int i = 0; i < viewRows; i++) {
-            for (int j = 0; j < viewCols; j++) {
-                zoom[i][j] = cells[i + rowOffset][j + colOffset];
-            }
-        }
+        moveZoom();
         refreshPanel();
     }
 

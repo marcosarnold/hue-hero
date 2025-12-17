@@ -30,11 +30,6 @@ public class MusicPlayer implements MusicPlayerI {
         try {
             File directory = new File(path);
             this.songs = new ArrayList<>(Arrays.asList(directory.listFiles()));
-            try {
-                this.songs.remove(new File("test_sound.mp3"));
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
             Collections.shuffle(songs);
         } catch (RuntimeException e) {
             e.printStackTrace();
@@ -70,7 +65,7 @@ public class MusicPlayer implements MusicPlayerI {
             for (int i = 0; i < songs.size(); i++) {
                 for (int j = 0; j < 0xfffffff; j += frameShift) {
                     playMp3(songs.get(i).getPath(), j, j + frameShift);
-                    if (f(bts) == 0) {
+                    if (canAddListener(bts) == 0) {
                         thread.interrupt();
                     }
                 }
@@ -90,7 +85,7 @@ public class MusicPlayer implements MusicPlayerI {
      * @param bts the back button
      * @return 0 after execution
      */
-    private int f(JButton bts) {
+    private int canAddListener(JButton bts) {
         bts.addActionListener(e -> {
             try {
                 backToSelectListener();
