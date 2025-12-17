@@ -26,9 +26,8 @@ public class LeaderboardController implements LeaderboardControllerI {
      *                      statements eventually used by other methods, so that's why it interacts with the database.
      */
     public LeaderboardController(Connection connection) throws SQLException {
-
         getTemplateProgresses = connection.prepareStatement(
-                "SELECT username,height,width,inprogress,stopwatch " +
+                "SELECT username, height, width, inprogress, stopwatch " +
                         "FROM usertemplate JOIN template " +
                         "ON tname = name;"
         );
@@ -48,6 +47,10 @@ public class LeaderboardController implements LeaderboardControllerI {
      */
     @Override
     public AccountI[] getCurrentLeaderboard() throws SQLException {
+        ResultSet numResult = getNumUsersWithProgress.executeQuery();
+        numResult.next();
+        int numUsers = numResult.getInt(1);
+
         ResultSet result = getTemplateProgresses.executeQuery();
 
         ResultSet numUsersWithFinishedTemplates = getNumUsersWithFinishedTemplates.executeQuery();
@@ -65,6 +68,7 @@ public class LeaderboardController implements LeaderboardControllerI {
                     if (leaderboard[i].getUsername().equals(result.getString("username"))) {
                         leaderboard[i].setScore(leaderboard[i].getScore() + scoreForThisTemplate);
                         isAlreadyInLeaderboard = true;
+                        break;
                     }
                 }
 
@@ -75,9 +79,7 @@ public class LeaderboardController implements LeaderboardControllerI {
                 }
             }
         }
-
         Arrays.sort(leaderboard);
-
         return leaderboard;
     }
 }
