@@ -152,9 +152,7 @@ public class TemplateView extends Menu {
             for (int j = 0; j < viewCols; j++) {
                 zoom[i][j] = cells[i + rowOffset][j + colOffset];
             }
-            System.out.println(Arrays.toString(zoom[i]));
         }
-        System.out.println();
     }
 
     private void addKeyBindings(JComponent comp) {
@@ -283,7 +281,6 @@ public class TemplateView extends Menu {
                     public void mouseReleased(MouseEvent e) {
                         userActive = true;
                         Color correctColor = template.getCell(x + rowOffset, y + colOffset).getColor();
-                        System.out.println(selectedColor + " " + correctColor);
                         if (selectedColor == null) return;
                         if (selectedColor.equals(correctColor)) {
                             cellPanel.setBackground(correctColor);
