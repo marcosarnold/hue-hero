@@ -1,9 +1,9 @@
 package views;
+import controllers.SettingsController;
 import controllers.StopwatchController;
 import models.*;
 import java.sql.Connection;
 import java.util.*;
-import java.util.prefs.Preferences;
 
 import javax.swing.*;
 import javax.swing.Timer;
@@ -54,8 +54,8 @@ public class TemplateView extends Menu {
         createButtons();
         addSettingsButton();
         panel = new JPanel();
-        Preferences prefs = Preferences.userRoot().node(SettingsDialog.class.getName() + account.getUsername());
-        boolean competitiveMode = prefs.getBoolean("competitiveMode", false);
+        SettingsController settingsController = new SettingsController(bigConnection, account);
+        boolean competitiveMode = settingsController.getStopwatchIsEnabled();
         if (competitiveMode) {
             createStopwatch(new StopwatchController(bigConnection, account, template));
         }

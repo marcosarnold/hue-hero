@@ -2,13 +2,14 @@ package views;
 
 import javax.swing.*;
 import java.awt.*;
+import controllers.SettingsController;
 import java.util.prefs.Preferences;
 
 /*
  * This class creates a JDialog for the user to set their preferred settings
  */
 public class SettingsDialog extends JDialog {
-    private Preferences prefs;
+    private SettingsController controller;
 
     /**
      * This method is a constructor for the SettingsDialog class
@@ -17,7 +18,6 @@ public class SettingsDialog extends JDialog {
      */
     public SettingsDialog(JFrame parent, String username) {
         super(parent, "Settings", true);// modal dialog
-        prefs = Preferences.userRoot().node(this.getClass().getName() + username);
 
         setSize(300, 250);
         setLocationRelativeTo(parent);
@@ -30,12 +30,12 @@ public class SettingsDialog extends JDialog {
 
         JCheckBox competitiveSwitch = new JCheckBox("Competitive Mode");
         competitiveSwitch.setBounds(50, 70, 200, 30);
-        competitiveSwitch.setSelected(prefs.getBoolean("competitiveMode", false));
+        competitiveSwitch.setSelected(controller.getStopwatchIsEnabled());
         add(competitiveSwitch);
 
         JCheckBox musicSwitch = new JCheckBox("Music Mode");
         musicSwitch.setBounds(50, 110, 200, 30);
-        musicSwitch.setSelected(prefs.getBoolean("musicMode", false));
+        musicSwitch.setSelected(controller.getMusicIsEnabled());
         add(musicSwitch);
 
         JButton closeButton = new JButton("Close");
@@ -52,7 +52,7 @@ public class SettingsDialog extends JDialog {
      * @param music: the JCheckBox for the music mode setting
      */
     private void saveSettings(JCheckBox competitive, JCheckBox music) {
-        prefs.putBoolean("competitiveMode", competitive.isSelected());
-        prefs.putBoolean("musicMode", music.isSelected());
+        controller.setStopwatchIsEnabled(competitive.isSelected());
+        controller.setMusicIsEnabled(music.isSelected());
     }
 }
