@@ -39,6 +39,17 @@ public class LeaderboardController implements LeaderboardControllerI {
         );
     }
 
+    private int getScoreForTemplate(ResultSet result) throws SQLException {
+        if (result.getBoolean("usedautofill")) {
+            return 0;
+        }
+        int scoreForThisTemplate = (result.getInt("height") * result.getInt("width")) * 679;
+        if (result.getInt("stopwatch") != 0) {
+            scoreForThisTemplate /= (result.getInt("stopwatch") / 10);
+        }
+        return scoreForThisTemplate;
+    }
+
     /**
      * Gets the leaderboard of players as of now.
      *
@@ -56,13 +67,7 @@ public class LeaderboardController implements LeaderboardControllerI {
 
         while (result.next()) {
             if (!result.getBoolean("inprogress")) {
-                int scoreForThisTemplate = (result.getInt("height") * result.getInt("width")) * 679;
-                if (result.getInt("stopwatch") != 0) {
-                    scoreForThisTemplate /= (result.getInt("stopwatch") / 10);
-                }
-                if (result.getBoolean("usedautofill")) {
-                    scoreForThisTemplate = 0;
-                }
+                int scoreForThisTemplate = getScoreForTemplate(result);
                 boolean isAlreadyInLeaderboard = false;
 
                 for (int i = 0; i < currentLeaderboardEntries; i++) {
