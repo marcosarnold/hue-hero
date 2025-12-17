@@ -16,12 +16,12 @@ import java.sql.SQLException;
 import java.util.Arrays;
 
 public class LeaderboardControllerTest {
-    private Connection connection;
+    private static Connection connection;
 
     // This is tested elsewhere, so we assume it works for these tests.
-    @BeforeEach
-    void setUp() throws SQLException {
-        this.connection = ConnectionFactory.getConnection();
+    @BeforeAll
+    static void setUp() throws SQLException {
+        connection = ConnectionFactory.getConnection();
         // This won't do anything if the tables already exist
         ConnectionFactory.createTables(connection);
     }

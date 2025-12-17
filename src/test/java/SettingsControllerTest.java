@@ -5,6 +5,7 @@ import models.AccountI;
 import models.Settings;
 import models.SettingsI;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -15,12 +16,12 @@ import java.sql.SQLException;
 
 
 public class SettingsControllerTest {
-    private Connection connection;
+    private static Connection connection;
 
     // This is tested elsewhere, so we assume it works for these tests.
-    @BeforeEach
-    void setUp() throws SQLException {
-        this.connection = ConnectionFactory.getConnection();
+    @BeforeAll
+    static void setUp() throws SQLException {
+        connection = ConnectionFactory.getConnection();
         // This won't do anything if the tables already exist
         ConnectionFactory.createTables(connection);
     }
