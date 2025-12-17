@@ -19,14 +19,17 @@ public class MainMenuView extends Menu {
      * @param frame- the GUI frame to render the template on
      * @param connection - the connection to the SQL database
      * @param account - the current account the user is logged in with
-     * @throws SQLException
      */
     public MainMenuView(JFrame frame, Connection connection, AccountI account) {
         super(frame, connection, account);
         setupUI();
     }
 
-    private void setupUI() {
+    /**
+     *  Sets up Java Swing components for the "Main" Menu
+     *  Adds the Title, template select option, and leaderboard option.
+     */
+    public void setupUI() {
         JLabel title = new JLabel("MAIN MENU");
         title.setFont(new Font("Arial", Font.BOLD, 60));
         title.setBounds(50, 10, 400, 150);

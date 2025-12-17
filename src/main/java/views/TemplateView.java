@@ -68,13 +68,15 @@ public class TemplateView extends Menu {
         makeColorButtons(colors);
         frame.addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e) {
+                /*
                 if (stopwatchController != null) {
                     try {
                         stopwatchController.closeStopwatch();
                     } catch (SQLException e1) {
                         e1.printStackTrace();
                     }
-                }
+                }*/
+                // TODO probably need to call closeTemplate() here
             }
         });
         addKeyBindings(panel);
@@ -84,7 +86,7 @@ public class TemplateView extends Menu {
             player.playSongs(backToSelectButton, frame);
         }
         if (sCtrl.getStopwatchIsEnabled()) {
-            createStopwatch(new StopwatchController(bigConnection, account, template));
+            createStopwatch(new StopwatchController());
         }
     };
 
@@ -206,6 +208,18 @@ public class TemplateView extends Menu {
         }
     };
 
+    private void confirmAutofill() {
+        int choice = JOptionPane.showConfirmDialog(frame, "Are you sure you would like to autofill your template?", "DONE", JOptionPane.YES_NO_OPTION);
+        if (choice == JOptionPane.YES_OPTION) {
+            autofill(colors);
+        }
+    }
+
+    /**
+     * This method formats the time for the user to see on the window
+     * @param seconds: the number of seconds that have elapsed
+     * @return a string displaying the elapsed time
+     */
     private String formatTime(int seconds) {
         int mins = seconds / 60;
         int secs = seconds % 60;
@@ -391,17 +405,7 @@ public class TemplateView extends Menu {
 
         JButton autofill = new JButton("Autofill");
         autofill.setBounds(10, 45, 100, 25);
-        autofill.addActionListener(e -> {
-            if (JOptionPane.showConfirmDialog(
-                    frame,
-                    "Are you sure you want to autofill the template?",
-                    "Confirm Autofill",
-                    JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE
-            ) == JOptionPane.YES_OPTION) {
-                autofill(colors);
-            }
-        });
+        autofill.addActionListener(e -> confirmAutofill());
         frame.add(autofill);
     }
 
@@ -425,6 +429,7 @@ public class TemplateView extends Menu {
     }
 
     private void backToSelectListener() throws SQLException {
+        /*
         if (stopwatchController != null) {
             try {
                 stopwatchController.closeStopwatch();
@@ -432,6 +437,8 @@ public class TemplateView extends Menu {
                 e.printStackTrace();
             }
         }
+        */
+        // TODO should probably call closeTemplate() here
         frame.getContentPane().removeAll();
         TemplateSelectMenuView select = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
         select.display();

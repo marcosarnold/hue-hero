@@ -22,7 +22,6 @@ public class LeaderBoardView extends Menu {
      * @param frame- the GUI frame to render the template on
      * @param connection - the connection to the SQL database
      * @param account - the current account the user is logged in with
-     * @throws SQLException
      */
     public LeaderBoardView(JFrame frame, Connection connection, AccountI account, SourceView source) {
         super(frame, connection, account);

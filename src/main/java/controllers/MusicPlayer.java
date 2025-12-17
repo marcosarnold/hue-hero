@@ -13,6 +13,9 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.*;
 
+/**
+ * Class to generate an object that is able to play mp3s from a source directory
+ */
 public class MusicPlayer implements MusicPlayerI {
     private Thread thread;
     private ArrayList<File> songs;
@@ -45,7 +48,6 @@ public class MusicPlayer implements MusicPlayerI {
      * @param k frame to start playing from
      * @param m frame to end playing
      */
-
     private void playMp3(String filePath, int k, int m) {
         try {
             FileInputStream fis = new FileInputStream(filePath);
@@ -72,8 +74,6 @@ public class MusicPlayer implements MusicPlayerI {
                         thread.interrupt();
                     }
                 }
-                System.out.println(i);
-                System.out.println(songs);
                 if (i == songs.size() - 1) {
                     i -= songs.size();
                 }
@@ -101,6 +101,7 @@ public class MusicPlayer implements MusicPlayerI {
 
     /**
      * Returns the user back to the select menu screen
+     * @throws SQLException if templates from the database could not be accessed
      */
     private void backToSelectListener() throws SQLException {
         frame.getContentPane().removeAll();

@@ -10,7 +10,9 @@ import java.util.ArrayList;
 // TODO see if this actually works
 import models.*;
 
-
+/**
+ * A class for creating {@link Connection}s and handling other miscellaneous database-related tasks.
+ */
 public class ConnectionFactory {
     // Make sure this class can't be instantiated on accident
     private ConnectionFactory() throws InstantiationException {
@@ -36,37 +38,19 @@ public class ConnectionFactory {
         String dbUser = dotenv.get("DATABASE_USER");
         String dbPassword = dotenv.get("DATABASE_PASSWORD");
 
-        if (dbName == null) {
-            throw new IllegalStateException(
-                    "Database name not configured. Please specify DATABASE_NAME in environment variables or .env file.");
-        }
-        if (dbHost == null) {
-            throw new IllegalStateException(
-                    "Database host not configured. Please specify DATABASE_HOST in environment variables or .env file.");
-        }
-        if (dbPort == null) {
-            throw new IllegalStateException(
-                    "Database port not configured. Please specify DATABASE_PORT in environment variables or .env file.");
-        }
-        if (dbUser == null) {
-            throw new IllegalStateException(
-                    "Database user not configured. Please specify DATABASE_USER in environment variables or .env file.");
-        }
-        if (dbPassword == null) {
-            throw new IllegalStateException(
-                    "Database password not configured. Please specify DATABASE_PASSWORD in environment variables or .env file.");
-        }
+        if (dbName == null) throw new IllegalStateException("Database name not configured. Please specify DATABASE_NAME in environment variables or .env file.");
+        if (dbHost == null) throw new IllegalStateException("Database host not configured. Please specify DATABASE_HOST in environment variables or .env file.");
+        if (dbPort == null) throw new IllegalStateException("Database port not configured. Please specify DATABASE_PORT in environment variables or .env file.");
+        if (dbUser == null) throw new IllegalStateException("Database user not configured. Please specify DATABASE_USER in environment variables or .env file.");
+        if (dbPassword == null) throw new IllegalStateException("Database password not configured. Please specify DATABASE_PASSWORD in environment variables or .env file.");
 
         Connection connection = DriverManager.getConnection(
-                "jdbc:mysql://" + dbHost
-                        + ":" + dbPort
+                "jdbc:mysql://" + dbHost + ":" + dbPort
                         + "/" + dbName
-                        + "?user=" + dbUser
-                        + "&password=" + dbPassword);
+                        + "?user=" + dbUser + "&password=" + dbPassword);
 
         if (connection == null) {
-            throw new SQLException(
-                    "Something strange has happened and we didn't get a connection back, but the call to get the connection didn't throw an exception");
+            throw new SQLException("Something strange has happened and we didn't get a connection back, but the call to get the connection didn't throw an exception");
         }
         return connection;
     }
@@ -80,27 +64,74 @@ public class ConnectionFactory {
         PreparedStatement statement;
 
         // account table
-        statement = connection.prepareStatement("CREATE TABLE account(username varchar(32), primary key(username));");
-        statement.executeUpdate();
-
-        // cell table
-        statement = connection.prepareStatement("CREATE TABLE cell(tname varchar(32), colorr int(3), colorg int(3), colorb int(3), number int(3), x int(3), y int(3), primary key(x, y));");
-        statement.executeUpdate();
-
-        // settings table
-        statement = connection.prepareStatement("CREATE TABLE settings(showstopwatch bool, username varchar(32));");
+        statement = connection.prepareStatement(
+                "CREATE TABLE IF NOT EXISTS account(" +
+                        "username varchar(32) not null, " +
+                        "PRIMARY KEY(username));");
         statement.executeUpdate();
 
         // template table
-        statement = connection.prepareStatement("CREATE TABLE template(name varchar(32), height int(3), width int(3), difficulty int(1), primary key(name));");
+        statement = connection.prepareStatement(
+                "CREATE TABLE IF NOT EXISTS template(" +
+                        "name varchar(32) not null, " +
+                        "height int(3) not null, " +
+                        "width int(3) not null, " +
+                        "difficulty int(1) not null, " +
+                        "PRIMARY KEY(name));"
+        );
+        statement.executeUpdate();
+
+        // cell table
+        statement = connection.prepareStatement(
+                "CREATE TABLE IF NOT EXISTS cell(" +
+                        "tname varchar(32) not null, " +
+                        "colorr int(3) not null, " +
+                        "colorg int(3) not null, " +
+                        "colorb int(3) not null, " +
+                        "number int(3) not null, " +
+                        "x int(3) not null, " +
+                        "y int(3) not null, " +
+                        "PRIMARY KEY(x, y, tname), " +
+                        "FOREIGN KEY(tname) REFERENCES template(name) ON UPDATE CASCADE ON DELETE CASCADE);"
+        );
+        statement.executeUpdate();
+
+        // settings table
+        statement = connection.prepareStatement(
+                "CREATE TABLE IF NOT EXISTS settings(" +
+                        "showstopwatch bool not null, " +
+                        "username varchar(32) not null, " +
+                        "FOREIGN KEY(username) REFERENCES account(username) ON UPDATE CASCADE ON DELETE CASCADE, " +
+                        "UNIQUE(username));"
+        );
         statement.executeUpdate();
 
         // usertemplate table
-        statement = connection.prepareStatement(" CREATE TABLE usertemplate(username varchar(32), tname varchar(32), inprogress bool, stopwatch int(5));");
+        statement = connection.prepareStatement(
+                " CREATE TABLE IF NOT EXISTS usertemplate(" +
+                        "username varchar(32) not null, " +
+                        "tname varchar(32) not null, " +
+                        "inprogress bool not null, " +
+                        "stopwatch int(5) not null, " +
+                        "FOREIGN KEY(username) REFERENCES account(username) ON UPDATE CASCADE ON DELETE CASCADE, " +
+                        "FOREIGN KEY(tname) REFERENCES template(name) ON UPDATE CASCADE ON DELETE CASCADE, " +
+                        "UNIQUE(username, tname));"
+        );
         statement.executeUpdate();
 
         // usertemplatecell table
-        statement = connection.prepareStatement("CREATE TABLE usertemplatecell(x int(3), y int(3), username varchar(32), tname varchar(32), isfilled bool);");
+        statement = connection.prepareStatement(
+                "CREATE TABLE IF NOT EXISTS usertemplatecell(" +
+                        "x int(3) not null, " +
+                        "y int(3) not null, " +
+                        "username varchar(32) not null, " +
+                        "tname varchar(32) not null, " +
+                        "isfilled bool not null, " +
+                        "FOREIGN KEY(x, y, tname) REFERENCES cell(x, y, tname) ON UPDATE CASCADE ON DELETE CASCADE, " +
+                        "FOREIGN KEY(username, tname) REFERENCES usertemplate(username, tname) ON UPDATE CASCADE ON DELETE CASCADE, " +
+                        "FOREIGN KEY(tname) REFERENCES template(name) ON UPDATE CASCADE ON DELETE CASCADE, " +
+                        "UNIQUE(x, y, username, tname));"
+        );
         statement.executeUpdate();
     }
 
@@ -163,12 +194,6 @@ public class ConnectionFactory {
      * @throws SQLException If something goofy happens with the database connection.
      */
     public static TemplateI createTemplate(Connection connection, BufferedImage inputImage, String name) throws SQLException {
-        ResultSet ids = connection.prepareStatement(
-                "SELECT name " +
-                        "FROM template " +
-                        "ORDER BY name;"
-        ).executeQuery();
-
         GetCellsReturn getCellsReturn = getCells(inputImage);
         Cell[][] cells = getCellsReturn.cells;
 
@@ -190,7 +215,7 @@ public class ConnectionFactory {
      */
     public static void addTemplateToDatabase(Connection connection, TemplateI template) throws SQLException {
         PreparedStatement addTemplate = connection.prepareStatement(
-                "INSERT INTO template(name, width, height, difficulty) " +
+                "REPLACE INTO template(name, width, height, difficulty) " +
                         "VALUES(?, ?, ?, ?);"
         );
         addTemplate.setString(1, template.getName());
@@ -200,7 +225,7 @@ public class ConnectionFactory {
         addTemplate.executeUpdate();
 
         PreparedStatement addCell = connection.prepareStatement(
-                "INSERT INTO cell(tname, colorr, colorg, colorb, number, x, y) " +
+                "REPLACE INTO cell(tname, colorr, colorg, colorb, number, x, y) " +
                         "VALUES(?, ?, ?, ?, ?, ?, ?)"
         );
 

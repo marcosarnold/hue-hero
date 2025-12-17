@@ -8,30 +8,43 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
-// TODO javadoc & tests
-
+/**
+ * The settings controller. Acts as an interface between the settings menu on the frontend and the user's account on the
+ * backend.
+ *
+ * <p>SettingsController objects are specific to a particular user.
+ */
 public class SettingsController implements SettingsControllerI {
     AccountI account;
     Connection connection;
     PreparedStatement setAccountSettings;
+
+    /**
+     * Creates a new SettingsController.
+     * @param connection The connection to the database.
+     * @param account The account this SettingsController is adjusting settings for.
+     * @throws SQLException If something goes wrong with the connection to the database. This constructor creates some
+     *                      prepared statements that other functions in this class use, so it does access the database.
+     */
     public SettingsController(Connection connection, AccountI account) throws SQLException {
         this.connection = connection;
         this.account = account;
         setAccountSettings = this.connection.prepareStatement(
-                "UPDATE settings " +
-                        "SET showstopwatch = ? " +
-                        "WHERE username = ?;"
+                "REPLACE INTO settings(username, showstopwatch) " +
+                        "VALUES(?, ?);"
         );
-        setAccountSettings.setString(2, account.getUsername());
+        setAccountSettings.setString(1, account.getUsername());
     }
 
     /**
      * Set this user's settings.
      *
      * @param settings The desired settings.
+     * @throws SQLException If something goes wrong with the connection to the database.
      */
     public void setSettings(SettingsI settings) throws SQLException {
-        setAccountSettings.setBoolean(1, settings.getStopwatchIsEnabled());
+        setAccountSettings.setBoolean(2, settings.getStopwatchIsEnabled());
+        setAccountSettings.executeUpdate();
     }
 
     /**
