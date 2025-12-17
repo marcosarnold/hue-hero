@@ -24,11 +24,4 @@ public interface StopwatchControllerI {
      * @param userIsInactive True if the user is inactive now.
      */
     void setUserIsInactive(boolean userIsInactive);
-
-    /**
-     * Closes the stopwatch when the user exits the program or the template. Flushes the current stopwatch time to the
-     * database, so it's very important that this is called every time the stopwatch is closed.
-     * @throws SQLException If something goes wrong with the connection to the database.
-     */
-    void closeStopwatch() throws SQLException;
 }

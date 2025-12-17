@@ -20,6 +20,7 @@ public class TemplateController implements TemplateControllerI {
     private final PreparedStatement setUserTemplateCell;
     private final PreparedStatement getUserTemplateCell;
     private final PreparedStatement insertUserTemplateCell;
+    private final PreparedStatement replaceUserTemplate;
 
     /**
      * Creates a new TemplateController.
@@ -60,6 +61,13 @@ public class TemplateController implements TemplateControllerI {
         );
         insertUserTemplateCell.setString(3, account.getUsername());
         insertUserTemplateCell.setString(4, template.getName());
+
+        replaceUserTemplate = connection.prepareStatement(
+                "REPLACE INTO usertemplate(username, tname, inprogress, stopwatch) " +
+                        "VALUES(?, ?, ?, ?);"
+        );
+        replaceUserTemplate.setString(1, account.getUsername());
+        replaceUserTemplate.setString(2, account.getUsername());
     }
 
     /**
@@ -113,7 +121,9 @@ public class TemplateController implements TemplateControllerI {
      */
     @Override
     public void closeTemplate(StopwatchControllerI stopwatchController, boolean usedAutofill) throws SQLException {
-        stopwatchController.closeStopwatch();
+        int stopwatch = stopwatchController.getCurrentTime(false);
+        stopwatchController.setUserIsInactive(true);
+        boolean inProgress = false;
 
         for (int x = 0; x < this.template.getWidth(); x++) {
             for (int y = 0; y < this.template.getHeight(); y++) {
@@ -123,6 +133,8 @@ public class TemplateController implements TemplateControllerI {
                 getUserTemplateCellResult.next();
                 // There may be a way to do this without exceptions, which may be more efficient because unspooling the
                 // stack takes a while and which would almost certainly be more readable, but this way should work.
+                // TODO since insertUserTemplateCell is actually a REPLACE statement now, we can get rid of the gross
+                // TODO exception thing
                 try {
                     getUserTemplateCellResult.getBoolean(1);
                 } catch (SQLException e) {
@@ -141,7 +153,15 @@ public class TemplateController implements TemplateControllerI {
                 this.setUserTemplateCell.setInt(2, x);
                 this.setUserTemplateCell.setInt(3, y);
                 this.setUserTemplateCell.executeUpdate();
+
+                if (!this.template.getCell(x, y).isFilled()) {
+                    inProgress = true;
+                }
             }
         }
+
+        replaceUserTemplate.setBoolean(3, inProgress);
+        replaceUserTemplate.setInt(4, stopwatch);
+        replaceUserTemplate.executeUpdate();
     }
 }

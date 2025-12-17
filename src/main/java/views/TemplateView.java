@@ -78,13 +78,15 @@ public class TemplateView extends Menu {
         makeColorButtons(colors);
         frame.addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e) {
+                /*
                 if (stopwatchController != null) {
                     try {
                         stopwatchController.closeStopwatch();
                     } catch (SQLException e1) {
                         e1.printStackTrace();
                     }
-                }
+                }*/
+                // TODO probably need to call closeTemplate() here
             }
         });
         addKeyBindings(panel);
@@ -427,6 +429,7 @@ public class TemplateView extends Menu {
      * This method directs the user back to the Template Select Menu
      */
     private void backToSelectListener() throws SQLException {
+        /*
         if (stopwatchController != null) {
             try {
                 stopwatchController.closeStopwatch();
@@ -434,6 +437,8 @@ public class TemplateView extends Menu {
                 e.printStackTrace();
             }
         }
+        */
+        // TODO should probably call closeTemplate() here
         frame.getContentPane().removeAll();
         TemplateSelectMenuView select = new TemplateSelectMenuView(frame, bigConnection, currentAccount);
         select.display();

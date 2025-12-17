@@ -88,16 +88,4 @@ public class StopwatchController implements StopwatchControllerI {
     public void setUserIsInactive(boolean userIsInactive) {
         this.userIsInactive = userIsInactive;
     }
-
-    /**
-     * Closes the stopwatch when the user exits the program or the template. Flushes the current stopwatch time to the
-     * database, so it's very important that this is called every time the stopwatch is closed.
-     * @throws SQLException If something goes wrong with the connection to the database.
-     */
-    @Override
-    public void closeStopwatch() throws SQLException {
-        this.userIsInactive = true;
-        setStopwatch.setInt(3, cumulativeSecondsOnStopwatch);
-        setStopwatch.executeUpdate();
-    }
 }
