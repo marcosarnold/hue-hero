@@ -1,17 +1,16 @@
 package views;
-import controllers.SettingsController;
-import controllers.StopwatchController;
+import controllers.*;
 import models.*;
 import java.sql.Connection;
 import java.util.*;
+import java.util.prefs.Preferences;
 
 import javax.swing.*;
 import javax.swing.Timer;
 import java.awt.*;
 import java.awt.event.*;
 import java.sql.SQLException;
-
-import static models.TemplateDifficulty.HARD;
+import java.sql.PreparedStatement;
 
 /*
  * This class represents the "Template" game
@@ -44,6 +43,8 @@ public class TemplateView extends Menu {
     public TemplateView(JFrame frame, Connection connection, AccountI account, TemplateI template) throws SQLException {
         super(frame, connection, account);
         this.template = template;
+
+        initializeUserTemplate();
         setupUI(account);
     }
 
@@ -56,8 +57,8 @@ public class TemplateView extends Menu {
         createButtons();
         addSettingsButton();
         panel = new JPanel();
-        SettingsController settingsController = new SettingsController(bigConnection, account);
-        boolean competitiveMode = settingsController.getStopwatchIsEnabled();
+        Preferences prefs = Preferences.userRoot().node(SettingsDialog.class.getName() + account.getUsername());
+        boolean competitiveMode = prefs.getBoolean("competitiveMode", false);
         if (competitiveMode) {
             createStopwatch(new StopwatchController(bigConnection, account, template));
         }
@@ -91,6 +92,20 @@ public class TemplateView extends Menu {
         });
         addKeyBindings(panel);
     };
+
+    /**
+     * Initializes the user's progress for this template in the database
+     */
+    private void initializeUserTemplate() throws SQLException {
+        PreparedStatement insertUserTemplate = bigConnection.prepareStatement(
+                "INSERT INTO usertemplate (username, tname, inprogress, stopwatch) " +
+                        "VALUES (?, ?, 1, 0) " +
+                        "ON DUPLICATE KEY UPDATE inprogress = 1, stopwatch = 0;"
+        );
+        insertUserTemplate.setString(1, currentAccount.getUsername());
+        insertUserTemplate.setString(2, template.getName());
+        insertUserTemplate.executeUpdate();
+    }
 
     private void addKeyBindings(JComponent comp) {
         InputMap inputMap = comp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -208,6 +223,11 @@ public class TemplateView extends Menu {
         });
     };
 
+    /**
+     * This method updates the time shown on the stopwatch to the user, stopping
+     * the time when the template is complete and creating a popup window for the
+     * user to navigate to another menu
+     */
     private void updateStopwatch(){
         int seconds = stopwatchController.getCurrentTime(userActive);
         userActive = false;
@@ -216,12 +236,20 @@ public class TemplateView extends Menu {
             stopwatchTimer.stop();
         }
     }
-
     private void popUpWindow() {
         String[] options = {"Template Selection", "Leaderboard"};
         String message = "";
         if (isDone() && !autofilled) {
             message = "Great job! Where would you like to go next?";
+
+            if (stopwatchController != null) {
+                try {
+                    stopwatchController.markTemplateComplete();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+
         } else if (isDone() && autofilled) {
             message = "You cheated and your score will not be counted.\nWhere would you like to go next?";
         }
@@ -238,6 +266,11 @@ public class TemplateView extends Menu {
         }
     };
 
+    /**
+     * This method formats the time for the user to see on the window
+     * @param seconds: the number of seconds that have elapsed
+     * @return a string displaying the elapsed time
+     */
     private String formatTime(int seconds) {
         int mins = seconds / 60;
         int secs = seconds % 60;
@@ -280,10 +313,6 @@ public class TemplateView extends Menu {
                 colors.add(theseCells[i][j].getColor());
                 JPanel cellPanel = new JPanel();
                 JLabel number = new JLabel(String.valueOf(template.getCell(i,j).getNumber()));
-                if (template.getDifficulty() == HARD){
-                    Font font = new Font("Arial", Font.PLAIN, 10);
-                    number.setFont(font);
-                }
                 cellPanel.add(number);
                 cellPanel.setBackground(Color.WHITE);
                 final int x = i;
@@ -333,8 +362,7 @@ public class TemplateView extends Menu {
             }
         }
         JPanel colorButtons = new JPanel(new FlowLayout());
-        JScrollPane scrollPane = new JScrollPane(colorButtons);
-        scrollPane.setBounds(0, 390, 500, 150);
+        colorButtons.setBounds(0, 390, 500, 150);
         colorButtons.setBackground(new Color(181, 223, 202));
         ArrayList<Color> orderedColors = new ArrayList<>(colors);
         Collections.sort(orderedColors, (c1, c2) -> Integer.compare(colorToNumber.get(c1), colorToNumber.get(c2)));
@@ -349,7 +377,7 @@ public class TemplateView extends Menu {
             colorButtons.add(colorSelector);
             colorSelector.addActionListener(e -> selectedColor = c);
         }
-        frame.add(scrollPane, BorderLayout.SOUTH);
+        frame.add(colorButtons, BorderLayout.SOUTH);
     }
     /**
      * This class inherits JRadioButton and allows the GUI to display the
@@ -391,16 +419,13 @@ public class TemplateView extends Menu {
             g2.setColor(isSelected() ? Color.YELLOW : Color.BLACK);
             g2.setStroke(new BasicStroke(3));
             g2.drawOval(x, y, diameter, diameter);
-            if (Color.WHITE.equals(color)) {
-                g2.setColor(Color.BLACK);
-            } else {
-                g2.setColor(Color.WHITE);
-            }
+            g2.setColor(Color.WHITE);
             g2.setFont(new Font("Arial", Font.BOLD, diameter/2));
             FontMetrics fm = g2.getFontMetrics();
             String text = String.valueOf(number);
             int tx = getWidth()/2 - fm.stringWidth(text)/2;
             int ty = 37;
+            System.out.print(ty);
             g2.drawString(text, tx, ty);
             g2.dispose();
         }
@@ -458,6 +483,9 @@ public class TemplateView extends Menu {
         }
     }
 
+    /**
+     * This method directs the user back to the Template Select Menu
+     */
     private void backToSelectListener() throws SQLException {
         if (stopwatchController != null) {
             try {
@@ -473,6 +501,9 @@ public class TemplateView extends Menu {
         frame.repaint();
     }
 
+    /**
+     * Adds a small settings button to the top right corner
+     */
     private void addSettingsButton() {
         JButton settingsButton = new JButton("⚙");
         settingsButton.setFont(new Font("Arial", Font.PLAIN, 18));
@@ -492,6 +523,9 @@ public class TemplateView extends Menu {
         frame.add(settingsButton);
     }
 
+    /**
+     * This method directs the user to the leaderboard view
+     */
     private void toLB(){
         frame.getContentPane().removeAll();
         LeaderBoardView lb = new LeaderBoardView(frame, bigConnection, currentAccount, SourceView.TEMPLATE_MENU);
@@ -499,6 +533,7 @@ public class TemplateView extends Menu {
         frame.revalidate();
         frame.repaint();
     }
+
 
     private void zoomOut() {
         System.out.println("o");
@@ -520,6 +555,7 @@ public class TemplateView extends Menu {
         displayCells(zoom, colors, panel);
         panel.revalidate();
     }
+
 
     private void zoomIn() {
         System.out.println("i");
@@ -548,6 +584,7 @@ public class TemplateView extends Menu {
         rowOffset = Math.max(0, Math.min(rowOffset, cells.length - viewRows));
         colOffset = Math.max(0, Math.min(colOffset, cells[0].length - viewCols));
     }
+    // this is a comment
 
     private void af(HashSet<Color> colors) {
         System.out.println("af");
