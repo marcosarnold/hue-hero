@@ -401,7 +401,6 @@ public class TemplateView extends Menu {
             String text = String.valueOf(number);
             int tx = getWidth()/2 - fm.stringWidth(text)/2;
             int ty = 37;
-            System.out.print(ty);
             g2.drawString(text, tx, ty);
             g2.dispose();
         }
