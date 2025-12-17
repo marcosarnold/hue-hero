@@ -23,6 +23,9 @@ public class MusicPlayer implements MusicPlayerI {
 
     /**
      * Creates a music player, it is able to read the .mp3 files in the music folder
+     * @param path the path to the directory containing the mp3 files
+     * @param connection the connection curently on
+     * @param account the account currently in use
      */
     public MusicPlayer(String path, Connection connection, AccountI account) {
         this.connection = connection;
